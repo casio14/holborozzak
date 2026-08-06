@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-08-06T00:00:00+02:00",
+  "generated_at": "2026-08-06T12:00:00+02:00",
   "source": "programturizmus.hu + facebook.com (Claude in Chrome)",
   "events": [
     {
@@ -1191,6 +1191,91 @@
       "price_info": "",
       "image_url": "",
       "source_url": "https://www.facebook.com/events/1025295946606505/"
+    },
+    {
+      "title": "Harsányi Szüret",
+      "short_description": "Egész napos szüreti élményprogram borkóstolóval a Harsányi Dűlőbisztróban Sárospatakon.",
+      "description": "A Harsányi Dűlőbisztró egésznapos szüreti rendezvénye szőlőszüretet, borkóstolót, ebédet és élőzenét kínál a Tokaji borvidéken, jegyek a rendezvenyregisztracio.hu oldalon válthatók.",
+      "start_datetime": "2026-09-19 08:00:00",
+      "end_datetime": "2026-09-19 18:00:00",
+      "venue_name": "Harsányi Dűlőbisztró",
+      "city": "Sárospatak",
+      "region_name": "Tokaji",
+      "website_url": "",
+      "facebook_url": "https://www.facebook.com/events/1615788143047809/",
+      "ticket_url": "https://rendezvenyregisztracio.hu",
+      "is_free": false,
+      "price_info": "Jegyek a rendezvenyregisztracio.hu oldalon",
+      "image_url": "",
+      "source_url": "https://www.facebook.com/events/1615788143047809/"
+    },
+    {
+      "title": "ÉRDI SZÜRET",
+      "short_description": "Szüreti kultúrfesztivál helyi borászatokkal az Érdi Pincesoron.",
+      "description": "Az Érd Ófaluban megrendezett szüreti fesztivál helyi pincészetek boraival, gasztronómiai kínálattal és élőzenés programokkal várja a látogatókat, jegyek a cooltix.hu oldalon.",
+      "start_datetime": "2026-08-28 16:00:00",
+      "end_datetime": "2026-08-30 03:00:00",
+      "venue_name": "Érd Ófalu (Érdi Pincesor)",
+      "city": "Érd",
+      "region_name": "",
+      "website_url": "",
+      "facebook_url": "https://www.facebook.com/events/1998685330764813/",
+      "ticket_url": "https://cooltix.hu",
+      "is_free": false,
+      "price_info": "Jegyek a cooltix.hu oldalon",
+      "image_url": "",
+      "source_url": "https://www.facebook.com/events/1998685330764813/"
+    },
+    {
+      "title": "Szüret 2026.",
+      "short_description": "Közösségi szüreti felvonulás és szőlőtaposás Óbudán, az Óbor-kör szervezésében.",
+      "description": "Az Óbor-kör Egyesület hagyományos közösségi szüretje az Ófalukertben zajlik: szüreti felvonulás, szőlőtaposás, valamint bor- és szörpkínálat várja a családokat, ingyenesen.",
+      "start_datetime": "2026-10-10 13:00:00",
+      "end_datetime": "2026-10-10 18:00:00",
+      "venue_name": "Ófalukert",
+      "city": "Budapest",
+      "region_name": "",
+      "website_url": "",
+      "facebook_url": "https://www.facebook.com/events/1455324586345394/",
+      "ticket_url": "",
+      "is_free": true,
+      "price_info": "",
+      "image_url": "",
+      "source_url": "https://www.facebook.com/events/1455324586345394/"
+    },
+    {
+      "title": "Élmény szüret 2026 / Harvest Experience 2026",
+      "short_description": "Egész napos élményszüret borkóstolóval, pincelátogatással és kézi szüreteléssel Gyöngyösön.",
+      "description": "Az 5Dudás Borászat élményszüreti napja kézi szőlőszedést, hagyományos lábbal taposást, pincetúrát, borkóstolót és brunchot foglal magába a Mátrai borvidéken, kisvasutazással kiegészítve.",
+      "start_datetime": "2026-08-29 09:00:00",
+      "end_datetime": "2026-08-29 17:00:00",
+      "venue_name": "5Dudás Borászat",
+      "city": "Gyöngyös",
+      "region_name": "Mátrai",
+      "website_url": "https://5dudasboraszat.com/shop/elmeny-szuret-2026",
+      "facebook_url": "https://www.facebook.com/events/3395261460647412",
+      "ticket_url": "https://5dudasboraszat.com/shop/elmeny-szuret-2026",
+      "is_free": false,
+      "price_info": "14.990 Ft/fő (kedvezményesen 11.990 Ft május 31-ig)",
+      "image_url": "",
+      "source_url": "https://www.facebook.com/events/3395261460647412"
+    },
+    {
+      "title": "Szekszárdi Szüreti Napok 2026",
+      "short_description": "Többnapos szüreti fesztivál koncertekkel és szüreti felvonulással Szekszárdon.",
+      "description": "A Szent István téren zajló szekszárdi szüreti fesztivál koncerteket, gasztronómiai kínálatot és egy rekordkísérlettel egybekötött szüreti felvonulást vonultat fel a Szekszárdi borvidéken. A legtöbb program ingyenesen látogatható, egyes koncertekre jegy szükséges.",
+      "start_datetime": "2026-09-17 14:00:00",
+      "end_datetime": "2026-09-20 23:00:00",
+      "venue_name": "Szent István tér",
+      "city": "Szekszárd",
+      "region_name": "Szekszárdi",
+      "website_url": "",
+      "facebook_url": "https://www.facebook.com/events/901581896353176/",
+      "ticket_url": "",
+      "is_free": true,
+      "price_info": "A legtöbb program ingyenes, egyes koncertek jegykötelesek",
+      "image_url": "",
+      "source_url": "https://www.facebook.com/events/901581896353176/"
     }
   ]
 }
