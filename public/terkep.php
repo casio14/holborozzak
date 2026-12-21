@@ -136,17 +136,10 @@ require __DIR__ . '/partials/header.php';
       if (Date.now() - popupOpenedAt < 500) { return; }
       map.closePopup();
     });
-    // Téma-követő csempék: sötét módban sötét CARTO-alaptérkép
-    function tileUrl(theme) {
-      return 'https://{s}.basemaps.cartocdn.com/' + (theme === 'dark' ? 'dark_all' : 'light_all') + '/{z}/{x}/{y}{r}.png';
-    }
-    var tiles = L.tileLayer(tileUrl(document.documentElement.getAttribute('data-theme')), {
-      maxZoom: 19, subdomains: 'abcd',
-      attribution: '&copy; OpenStreetMap, &copy; CARTO'
+    // OpenStreetMap-csempék (kulcs nélkül); a világos/sötét árnyalást a style.css adja
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> közreműködők'
     }).addTo(map);
-    document.addEventListener('hb-theme-change', function (ev) {
-      tiles.setUrl(tileUrl(ev.detail));
-    });
 
     // Zoom-alapú összevonás: kicsinyítve aggregál, ráközelítve szétválik
     var cluster = L.markerClusterGroup({

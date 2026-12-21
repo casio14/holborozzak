@@ -71,7 +71,7 @@ Minden forrás URL-re:
      `gasztronomia`, `koncert`, `csaladi-program`, `borvideki-program`
    - `needs_review` — `true`, ha bármely lényeges adatban (dátum, évszám, helyszín, bor-kapcsolat)
      bizonytalan vagy; ilyenkor kézi jóváhagyásra vár
-3. Szűrés: CSAK jövőbeni, konkrét dátumú, magyarországi, borhoz köthető esemény
+3. Szűrés: CSAK jövőbeni (a kezdete legalább holnapi — ellenőrizd a mai dátumot), konkrét dátumú, magyarországi, borhoz köthető esemény
    (borfesztivál, bornap, kóstoló, szüreti rendezvény, pincetúra stb.). Múltbeli,
    dátum nélküli, külföldi vagy nem boros programot hagyj ki. Ha az oldalon nincs évszám, és
    nem egyértelmű, hogy az idei/következő alkalomról szól, `needs_review: true`.
@@ -79,8 +79,12 @@ Minden forrás URL-re:
 ### Facebook (csak `facebook` módban)
 
 - A Claude in Chrome-ot használd, a felhasználó bejelentkezett böngészőjében, új lapon.
-- **Kíméletesen:** keresésenként legfeljebb 10, futásonként összesen legfeljebb 20 eseményoldalt
-  nyiss meg, egyesével, sietség nélkül.
+- **Minden** „Facebook-keresések" alatti keresőszót nézz végig, egyiket se hagyd ki.
+- Először csak a találati listákat nézd át (dátum, cím, hely), és azok alapján válogass: a
+  lezajlott, külföldi, nem boros, már fent lévő vagy egy másik keresésnél már látott eseményt
+  **ne nyisd meg**.
+- **Kíméletesen:** futásonként összesen legfeljebb 20 eseményoldalt nyiss meg, egyesével, sietség
+  nélkül, a leghamarabb kezdődőkkel kezdve. Ami nem fért bele, azt írd az összefoglalóba.
 - Csak olvass: ne lájkolj, ne jelölj részvételt, ne írj, ne kövess semmit.
 - Ha bejelentkezést, CAPTCHA-t vagy figyelmeztetést látsz, **azonnal hagyd abba**, ne próbáld
   megkerülni. Az addig összegyűjtött eseményeket átadhatod, és jelezd, mi történt.

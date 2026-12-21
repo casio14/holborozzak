@@ -2277,6 +2277,12 @@ body.agegate-lock { overflow: hidden; }
 :root[data-theme="dark"] .theme-toggle__sun { display: block; }
 :root[data-theme="dark"] .theme-toggle__moon { display: none; }
 
+/* OpenStreetMap-csempék: visszafogott, meleg árnyalat; sötét módban invertálva */
+.leaflet-tile-pane { filter: saturate(.55) sepia(.12) brightness(1.03); }
+:root[data-theme="dark"] .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) saturate(.35) sepia(.2) brightness(.85) contrast(.9);
+}
+
 /* Leaflet-elemek (alapból fehérek) sötét módban */
 :root[data-theme="dark"] .leaflet-popup-content-wrapper,
 :root[data-theme="dark"] .leaflet-popup-tip {

@@ -100,7 +100,7 @@ require __DIR__ . '/partials/header.php';
           Zrt. (6722 Szeged, Tisza Lajos körút 41.) szerverein üzemeltetjük, innen küldjük
           a hírleveleket is.</p>
         <p><strong>Térkép:</strong> ha megnyitod a térképes oldalakat, a böngésződ betölt egy
-          térképet egy külső szolgáltatótól (OpenStreetMap/CARTO) — ők ilyenkor technikailag
+          térképet egy külső szolgáltatótól (OpenStreetMap) — ők ilyenkor technikailag
           látják az IP-címedet, ugyanúgy, mint bármelyik weboldal betöltésekor.</p>
         <p>Az adataidat nem adjuk el, nem osztjuk meg senkivel, és nem visszük ki az Európai
           Gazdasági Térségen kívülre.</p>

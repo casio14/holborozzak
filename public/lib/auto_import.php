@@ -209,7 +209,7 @@ function runAutoImport(PDO $pdo, string $dir, int $budgetSec = 30): array
     }
 
     $deadline = microtime(true) + $budgetSec;
-    $today = date('Y-m-d 00:00:00');
+    $tomorrow = date('Y-m-d 00:00:00', strtotime('tomorrow'));
     try {
         foreach (AUTO_IMPORT_FILES as $file) {
             $path = $dir . '/' . $file;
@@ -227,9 +227,9 @@ function runAutoImport(PDO $pdo, string $dir, int $budgetSec = 30): array
                 }
                 $c = candidateFromRaw($raw);
                 $start = $c['start_datetime'];
-                $last  = $c['end_datetime'] ?? $start;
-                // Névtelen vagy már lezajlott esemény nem érdekes
-                if ($c['title'] === '' || ($last !== null && $last < $today)) {
+                // Csak jövőbeli esemény jöhet: a névtelen, dátum nélküli, már elkezdődött
+                // vagy lezajlott tételből jelölt sem lesz
+                if ($c['title'] === '' || $start === null || $start < $tomorrow) {
                     $res['skipped']++;
                     continue;
                 }

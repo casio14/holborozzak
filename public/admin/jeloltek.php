@@ -35,7 +35,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $city  = trim((string) ($d['city'] ?? ''));
                     $dedup = candidateDedupKey($title, $start, $city);
 
-                    if (candidateDuplicate($pdo, $dedup) || eventDuplicate($pdo, $title, $start, $city)) {
+                    if ($start !== null && ($end ?? $start) < date('Y-m-d 00:00:00')) {
+                        $err = 'Ez az esemény már lezajlott, nem vettük fel: „' . $title . '”.';
+                    } elseif (candidateDuplicate($pdo, $dedup) || eventDuplicate($pdo, $title, $start, $city)) {
                         $msg = 'Ez az esemény már szerepel (jelöltként vagy közzétéve), nem vettük fel újra.';
                     } else {
                         $st = $pdo->prepare(
@@ -167,13 +169,20 @@ try {
 
 // Jóváhagyásra váró jelöltek
 $rows = [];
+$expired = 0;
 $counts = ['new' => 0, 'approved' => 0, 'rejected' => 0, 'duplicate' => 0];
 try {
     $pdo = db();
-    $rows = $pdo->query("SELECT * FROM event_candidates WHERE status = 'new' ORDER BY created_at DESC")->fetchAll();
+    // A lezajlott jelöltek nem jelennek meg (az adatbázisban megmaradnak)
+    $rows = $pdo->query(
+        "SELECT * FROM event_candidates
+          WHERE status = 'new' AND (start_datetime IS NULL OR COALESCE(end_datetime, start_datetime) >= CURDATE())
+          ORDER BY start_datetime IS NULL, start_datetime ASC"
+    )->fetchAll();
     foreach ($pdo->query("SELECT status, COUNT(*) AS c FROM event_candidates GROUP BY status") as $r) {
         $counts[$r['status']] = (int) $r['c'];
     }
+    $expired = max(0, $counts['new'] - count($rows));
 } catch (Throwable $e) {
     error_log('admin/jeloltek.php lista hiba: ' . $e->getMessage());
 }
@@ -195,10 +204,11 @@ $cssVer = @filemtime(__DIR__ . '/../assets/style.css') ?: time();
   <main class="admin-main">
     <h1>Esemény-jelöltek</h1>
     <p class="admin-lead">
-      Jóváhagyásra vár: <strong><?= (int) $counts['new'] ?></strong> ·
+      Jóváhagyásra vár: <strong><?= count($rows) ?></strong> ·
       Jóváhagyott: <strong><?= (int) $counts['approved'] ?></strong> ·
       Elvetett: <strong><?= (int) $counts['rejected'] ?></strong> ·
       Duplikátum: <strong><?= (int) $counts['duplicate'] ?></strong>
+      <?php if ($expired > 0): ?>· Lezajlott, elrejtve: <strong><?= $expired ?></strong><?php endif; ?>
     </p>
 
     <?php if ($msg !== ''): ?>

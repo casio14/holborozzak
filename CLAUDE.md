@@ -96,7 +96,7 @@ mély URL-eken is jó). Újrageneráláshoz GDI+ script kell (nem a repóban).
   - `config.php` — **generált**, NEM gitben: éles környezetben a CI hozza létre a
     `DB_PASSWORD` secretből; lokálisan a `config.example.php`-ból másolod.
   - `version.php` — generált verziófájl (CI).
-  - `terkep.php` — **Eseménytérkép**: Leaflet + CARTO világos csempék, **szőlőfürt
+  - `terkep.php` — **Eseménytérkép**: Leaflet + OpenStreetMap-csempék (kulcs nélkül; a CARTO 2026-ban kulcskötelessé vált; árnyalás: `.leaflet-tile-pane` CSS-szűrő), **szőlőfürt
     jelölők darabszám-jelvénnyel**, **markercluster** (zoom-alapú összevonás/szétválás),
     popup részletlinkkel. **Kiemelt esemény jelölője arany borérem** (`.feat-medal`:
     26 px arany korong finom belső gyűrűvonallal + borvörös mini szőlőfürt, statikus —
@@ -222,6 +222,7 @@ mély URL-eken is jó). Újrageneráláshoz GDI+ script kell (nem a repóban).
   `public/admin/jelolt-import-facebook.json`. Commit + push → deploy, amelynek végén a CI
   meghívja a `public/auto-import.php`-t (deployonként új véletlen token, nem secret; a szerveren csak a
   lenyomata van: `import-token.sha256`).
+  Csak jövőbeli (legalább holnap kezdődő) tétel kerül be, jelöltként is.
   A `lib/auto_import.php` csak az ÚJ tételekről dönt: megbízható forrás (`AUTO_PUBLISH_HOSTS`),
   jövőbeli dátum, település, leírás, élő forrásoldal és duplikátumgyanú hiánya esetén azonnal
   `published`, minden más jelöltként vár. Facebookról jövő sosem kerül ki magától. „Ingyenes"
