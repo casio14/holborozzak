@@ -66,7 +66,10 @@ Minden forrás URL-re:
      felhasználható (Facebook-borítókép NEM, ahhoz a szervező engedélye kell)
    - `source_url` — az esemény **részletoldalának** URL-je a forrás-honlapon (nem a listaoldal,
      nem a szervező honlapja). Ez alapján dől el, hogy az esemény magától kikerülhet-e.
-   - `latitude` / `longitude` — szám, csak ha a helyszín egyértelműen beazonosítható
+   - `latitude` / `longitude` — szám, csak ha a helyszín egyértelműen beazonosítható. Ha a forrás nem adja meg,
+     keresd ki a helyszín nevéből vagy címéből az OpenStreetMap keresőjével
+     (`https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=hu&q=…`, legfeljebb 1 kérés/mp).
+     Koordináta nélkül az esemény nem látszik a térképen, ezért ezt Facebook-eseménynél se hagyd ki
    - `categories` — slugok listája ezek közül: `borfesztival`, `szureti-rendezveny`, `kostolo`,
      `gasztronomia`, `koncert`, `csaladi-program`, `borvideki-program`
    - `needs_review` — `true`, ha bármely lényeges adatban (dátum, évszám, helyszín, bor-kapcsolat)

@@ -195,6 +195,36 @@ function fillCandidateExtras(PDO $pdo, string $dedupKey, array $c): void
 }
 
 /**
+ * Utólag kikeresett koordináták pótlása (admin/koordinatak.json: slug → [szélesség, hosszúság]).
+ * Csak az üres koordinátát tölti ki, a meglévőt vagy kézzel megadottat sosem írja felül.
+ * Várakozó jelöltnél a leendő slug a kulcs. Visszaadja, hány eseményt töltött ki.
+ */
+function fillMissingCoordinates(PDO $pdo, string $path): int
+{
+    $map = is_file($path) ? json_decode((string) file_get_contents($path), true) : null;
+    if (!is_array($map)) {
+        return 0;
+    }
+    $filled = 0;
+    foreach (['events', 'event_candidates'] as $table) {
+        $rows = $pdo->query($table === 'events'
+            ? 'SELECT id, slug FROM events WHERE latitude IS NULL OR longitude IS NULL'
+            : "SELECT id, title, start_datetime FROM event_candidates
+                WHERE status = 'new' AND (latitude IS NULL OR longitude IS NULL)")->fetchAll();
+        $upd = $pdo->prepare("UPDATE {$table} SET latitude = ?, longitude = ?
+                               WHERE id = ? AND (latitude IS NULL OR longitude IS NULL)");
+        foreach ($rows as $row) {
+            $geo = $map[$row['slug'] ?? eventSlugBase((string) $row['title'], $row['start_datetime'])] ?? null;
+            if (is_array($geo) && count($geo) === 2) {
+                $upd->execute([(float) $geo[0], (float) $geo[1], (int) $row['id']]);
+                $filled += $table === 'events' ? 1 : 0;
+            }
+        }
+    }
+    return $filled;
+}
+
+/**
  * Gyűjtés-napló az admin áttekintőhöz. Egy fájl-tartalom = egy futás; ugyanannak az újbóli
  * beolvasása csak hozzáad. Időpont: a fájl feltöltése (a deploy csak a változott fájlt tölti fel).
  */
@@ -217,7 +247,7 @@ function logCollectRun(PDO $pdo, string $path, string $json, int $found, int $ad
  */
 function runAutoImport(PDO $pdo, string $dir, int $budgetSec = 30): array
 {
-    $res = ['added' => 0, 'skipped' => 0, 'remaining' => 0, 'published' => [], 'held' => [], 'errors' => []];
+    $res = ['added' => 0, 'skipped' => 0, 'remaining' => 0, 'published' => [], 'held' => [], 'geo' => 0, 'errors' => []];
 
     ensureCandidateSchema($pdo);
 
@@ -307,6 +337,7 @@ function runAutoImport(PDO $pdo, string $dir, int $budgetSec = 30): array
                 count($res['published']) - $before[1], implode('; ', array_slice($res['errors'], $before[2]))
             );
         }
+        $res['geo'] = fillMissingCoordinates($pdo, $dir . '/koordinatak.json');
     } finally {
         $pdo->query("SELECT RELEASE_LOCK('hb_auto_import')")->fetchAll();
     }
