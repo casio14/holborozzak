@@ -1,0 +1,53 @@
+{
+  "generated_at": "2026-12-21T12:00:00+01:00",
+  "events": [
+    {
+      "title": "Farkó-kő dűlőtúra | Borkóstoló finger food ételpárosítással",
+      "short_description": "Dűlőtúra a balatonfüredi Farkó-kőn a Zelna pincészettel, majd borkóstoló finger food fogásokkal a Zelna Bisztróban.",
+      "description": "A Zelna és a Taste Balaton eseménye. A bisztrótól busszal indul a társaság a Farkó-kőre, a Balatonfüred-Csopaki borvidék egyik meghatározó termőhelyére, ahol séta közben mesélnek a terület történetéről, a szőlőkről és a borok születéséről. A túra után a Zelna Bisztróban borválogatás és finger food fogások következnek.",
+      "start_datetime": "2027-03-13 14:00:00",
+      "end_datetime": null,
+      "venue_name": "Zelna Bisztró",
+      "city": "Balatonfüred",
+      "region_name": "Balatonfüred-Csopaki",
+      "website_url": "",
+      "facebook_url": "https://www.facebook.com/events/2600454107089559/",
+      "ticket_url": "",
+      "source_url": "https://www.facebook.com/events/2600454107089559/",
+      "categories": ["kostolo", "borvideki-program"],
+      "needs_review": true
+    },
+    {
+      "title": "Ego Wine borkóstoló - Bor és Kultúra",
+      "short_description": "EGO WINE – Szekszárd egy másik arca: borkóstoló a szekszárdi Ego Wine borászattal Szegeden.",
+      "description": "A Bor és Kultúra - Bán Wine & Coffee eseménye. A szekszárdi Ego Wine borászat borait mutatják be Szegeden.",
+      "start_datetime": "2027-01-29 18:00:00",
+      "end_datetime": null,
+      "venue_name": "Bor és Kultúra - Bán Wine & Coffee",
+      "city": "Szeged",
+      "region_name": "",
+      "website_url": "https://www.boreskultura.hu/Ego-Wine-borkostolo",
+      "facebook_url": "https://www.facebook.com/events/29952335257790834/",
+      "ticket_url": "https://www.boreskultura.hu/Ego-Wine-borkostolo",
+      "source_url": "https://www.facebook.com/events/29952335257790834/",
+      "categories": ["kostolo"],
+      "needs_review": true
+    },
+    {
+      "title": "(Fél)száraz novemberi borkóstoló Igyál okosan! és Mr. Alkohol szervezésében",
+      "short_description": "Hat bor párban, alkoholos és alkoholmentesített változatban, Evans Victoria sommelier vezetésével a budapesti Color Bar&Bistróban.",
+      "description": "Evans Victoria (Dip.WSET, sommelier magyar bajnok, a Mr. Alkohol borstratégiai vezetője) vezetésével hat bort kóstolnak párban: mindegyikből egy alkoholos és egy alkoholmentesített változatot. A tételek a TipsyWisee appban értékelhetők. Az esemény dátuma és címe között eltérés lehet (Száraz Január téma), ezért ellenőrzést igényel.",
+      "start_datetime": "2027-01-28 18:00:00",
+      "end_datetime": null,
+      "venue_name": "Color Bar&Bistro",
+      "city": "Budapest",
+      "region_name": "",
+      "website_url": "https://www.igyalokosan.hu/esemenyek/szaraz-november-borkostolo",
+      "facebook_url": "https://www.facebook.com/events/4622695147966878/",
+      "ticket_url": "https://www.igyalokosan.hu/esemenyek/szaraz-november-borkostolo",
+      "source_url": "https://www.facebook.com/events/4622695147966878/",
+      "categories": ["kostolo"],
+      "needs_review": true
+    }
+  ]
+}
