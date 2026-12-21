@@ -63,7 +63,7 @@ Minden forrás URL-re:
    - `facebook_url`, `ticket_url` — ha van
    - `is_free` (true/false) és `price_info` — ha az oldal egyértelműen közli
    - `image_url` — általában üres (lásd „Képek"); csak akkor töltsd ki, ha a kép szabadon
-     felhasználható, vagy Facebook-jelöltnél az esemény borítóképe
+     felhasználható (Facebook-borítókép NEM, ahhoz a szervező engedélye kell)
    - `source_url` — az esemény **részletoldalának** URL-je a forrás-honlapon (nem a listaoldal,
      nem a szervező honlapja). Ez alapján dől el, hogy az esemény magától kikerülhet-e.
    - `latitude` / `longitude` — szám, csak ha a helyszín egyértelműen beazonosítható
