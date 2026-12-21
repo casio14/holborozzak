@@ -62,7 +62,8 @@ Minden forrás URL-re:
    - `website_url` — az esemény hivatalos oldala (a részletoldal URL-je)
    - `facebook_url`, `ticket_url` — ha van
    - `is_free` (true/false) és `price_info` — ha az oldal egyértelműen közli
-   - `image_url` — abszolút kép-URL, ha van értelmes borító
+   - `image_url` — általában üres (lásd „Képek"); csak akkor töltsd ki, ha a kép szabadon
+     felhasználható, vagy Facebook-jelöltnél az esemény borítóképe
    - `source_url` — az esemény **részletoldalának** URL-je a forrás-honlapon (nem a listaoldal,
      nem a szervező honlapja). Ez alapján dől el, hogy az esemény magától kikerülhet-e.
    - `latitude` / `longitude` — szám, csak ha a helyszín egyértelműen beazonosítható
@@ -101,7 +102,7 @@ listával): a heti commit tartja életben a GitHub ütemezett workflow-it (60 na
 ```
 
 Ellenőrizd, hogy a fájl érvényes JSON, majd **commit + push közvetlenül a `main`-re** (nem külön
-ágra, nem PR). Csak ezt a fájlt commitold. Ha a push ütközik: `git pull --rebase`, majd újra.
+ágra, nem PR). Csak ezt a fájlt és az új képeket commitold. Ha a push ütközik: `git pull --rebase`, majd újra.
 Ha a `main`-re nem tudsz pusholni, ezt jelezd az összefoglalóban hibaként.
 
 A fájl webről elérhető — SOHA ne kerüljön bele titok vagy személyes adat.
@@ -111,6 +112,20 @@ A deploy végén a CI meghívja a szerver importját (`auto-import.php`), amely 
 - **azonnal közzéteszi**, ha a forrás megbízható (`AUTO_PUBLISH_HOSTS`), van jövőbeli dátum,
   település és leírás, él a forrásoldal, és nincs duplikátumgyanú;
 - **minden más jelölt marad** az admin → Jelöltek oldalon.
+
+### Képek (csak szabad licencű)
+
+A „nyilvánosan elérhető" kép nem feltétlenül használható fel. Új eseményhez a Wikimedia
+Commonson vagy az Openverse-en keress képet a helyszínről, a településről vagy a témáról:
+
+- Csak CC0, közkincs, CC BY vagy CC BY-SA licenc jó (NC és ND nem). Nézd is meg a képet.
+- Fájl: `public/assets/events/<slug>.jpg`, fekvő, kb. 1280 px széles. A slug a cím ékezet nélkül,
+  kötőjelekkel, a végén az évszámmal (ha a cím nem azzal végződik).
+- Kötelező bejegyzés a `public/assets/events/credits.json`-ban: `alt` (mi látszik ténylegesen;
+  ha nem a helyszín, „(illusztráció)"), `author`, `license`, `license_url`, `source`. Enélkül a
+  kép nem jelenik meg. Az új képeket is commitold.
+- Ha nincs jó kép, hagyd ki: ilyenkor a borvidék fotója látszik. A Commons keresője szigorúan
+  korlátoz: lassan, egyesével kérdezd, 429-nél várj.
 
 ## 4. Összefoglaló
 

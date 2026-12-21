@@ -68,9 +68,10 @@ $pageTitle = $event['title'] . ' — holborozzak.hu';
 $pageDescription = $event['short_description']
     ?: ('Borrendezvény: ' . $event['title'] . (!empty($event['city']) ? ' — ' . $event['city'] : ''));
 $ogType = 'article';
-if (!empty($event['image_url']) || !empty($event['region_image_url'])) {
-    $ogImage = $base . $dir . '/' . ltrim(eventImage($event), '/');
+if (eventImage($event) !== 'assets/hero.jpg') {
+    $ogImage = absImageUrl(eventImage($event), $base, $dir);
 }
+$imgCredit = eventImageCredit($event);
 $activeNav = 'esemenyek';
 
 $ev = eventJsonLd($event, $base, $dir, $canonicalUrl);
@@ -101,7 +102,7 @@ require __DIR__ . '/partials/header.php';
   <article class="edh-detail" data-eview="<?= (int) $event['id'] ?>">
     <div class="edh">
       <div class="edh__img">
-        <img src="<?= h(eventImage($event)) ?>" alt="<?= h($event['image_alt'] ?: $event['title']) ?>">
+        <img src="<?= h(eventImage($event)) ?>" alt="<?= h(eventImageAlt($event)) ?>">
       </div>
       <div class="edh__inner">
         <a class="edh__back" href="./">← Vissza az eseményekhez</a>
@@ -126,6 +127,12 @@ require __DIR__ . '/partials/header.php';
 
         <?php if (!empty($event['description'])): ?>
           <div class="event-detail__desc"><?= renderDescription($event['description']) ?></div>
+        <?php endif; ?>
+
+        <?php if ($imgCredit): ?>
+          <p class="edh-credit">Kép: <a href="<?= h($imgCredit['source']) ?>" target="_blank" rel="noopener nofollow"><?= h($imgCredit['alt']) ?></a>
+            — <?= h($imgCredit['author']) ?>,
+            <?php if (!empty($imgCredit['license_url'])): ?><a href="<?= h($imgCredit['license_url']) ?>" target="_blank" rel="noopener nofollow"><?= h($imgCredit['license']) ?></a><?php else: ?><?= h($imgCredit['license']) ?><?php endif; ?> (méretezve, vágva)</p>
         <?php endif; ?>
       </div>
 

@@ -268,8 +268,8 @@ function parsePriceHuf(string $info): ?int
 
 function eventJsonLd(array $e, string $base, string $dir, ?string $url = null): array
 {
-    $img = $e['image_url'] ?? '';
-    $imgAbs = $img ? ($base . $dir . '/' . ltrim($img, '/')) : null;
+    $img = eventImage($e);
+    $imgAbs = $img !== 'assets/hero.jpg' ? absImageUrl($img, $base, $dir) : null;
     $event = [
         '@type'               => 'Event',
         'name'                => $e['title'],
@@ -545,16 +545,50 @@ function breadcrumbJsonLd(array $items): array
     return ['@context' => 'https://schema.org', '@type' => 'BreadcrumbList', 'itemListElement' => $list];
 }
 
-/** A megjelenítendő kép: esemény képe → borvidék képe → generikus hero. */
+/**
+ * A megjelenítendő kép: esemény képe (DB) → assets/events/<slug>.jpg (szabad licencű,
+ * forrása: credits.json) → borvidék képe → generikus hero.
+ */
 function eventImage(array $e): string
 {
     if (!empty($e['image_url'])) {
         return $e['image_url'];
     }
-    if (!empty($e['region_image_url'])) {
-        return $e['region_image_url'];
+    if (eventImageCredit($e) !== null) {
+        return 'assets/events/' . $e['slug'] . '.jpg';
     }
-    return 'assets/hero.jpg';
+    $region = regionImage((string) ($e['region_slug'] ?? ''), $e['region_image_url'] ?? null);
+    return $region['src'] !== '' ? $region['src'] : 'assets/hero.jpg';
+}
+
+/**
+ * Az assets/events/ képének adatai (alt, author, license, license_url, source), vagy null,
+ * ha az eseménynek nincs ilyen képe. Csak feltüntetett forrású kép jelenhet meg.
+ */
+function eventImageCredit(array $e): ?array
+{
+    static $credits = null;
+    $dir = dirname(__DIR__) . '/assets/events/';
+    if ($credits === null) {
+        $credits = json_decode((string) @file_get_contents($dir . 'credits.json'), true) ?: [];
+    }
+    $slug = (string) ($e['slug'] ?? '');
+    if (!empty($e['image_url']) || !isset($credits[$slug]) || !is_file($dir . $slug . '.jpg')) {
+        return null;
+    }
+    return $credits[$slug];
+}
+
+/** A kép alt-szövege: kézzel megadott → a szabad kép leírása → az esemény címe. */
+function eventImageAlt(array $e): string
+{
+    return ($e['image_alt'] ?? '') ?: (eventImageCredit($e)['alt'] ?? $e['title']);
+}
+
+/** Kép abszolút címe (og:image, JSON-LD); a külső URL-t változatlanul hagyja. */
+function absImageUrl(string $img, string $base, string $dir): string
+{
+    return preg_match('#^https?://#i', $img) ? $img : $base . $dir . '/' . ltrim($img, '/');
 }
 
 /**

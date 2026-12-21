@@ -225,6 +225,9 @@ mély URL-eken is jó). Újrageneráláshoz GDI+ script kell (nem a repóban).
   jövőbeli dátum, település, leírás, élő forrásoldal és duplikátumgyanú hiánya esetén azonnal
   `published`, minden más jelöltként vár. Facebookról jövő sosem kerül ki magától. „Ingyenes"
   jelölés automatikusan csak akkor, ha a szöveg ki is mondja. A döntések a deploy naplójában látszanak.
+- **Eseményképek:** `public/assets/events/<slug>.jpg` + `credits.json` (szabad licencű képek, a
+  forrás/licenc az esemény oldalán megjelenik). Sorrend (`eventImage()`): DB `image_url` →
+  `assets/events/` → borvidék fotója → `hero.jpg`.
 - `db/` — adatbázis séma (`schema.sql`), `seed.sql` (minta események), migrációk. NEM kerül a webszerverre.
 - `docs/` — tervdokumentumok (pl. `adatmodell.md`). NEM kerül a webszerverre.
 - `.github/workflows/` — CI/CD (deploy).

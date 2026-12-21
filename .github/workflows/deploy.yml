@@ -154,6 +154,16 @@ jobs:
           # NEM írjuk ki a tartalmat (jelszó!), csak a méretet:
           echo "config.php kész ($(wc -c < public/config.php) bájt)"
 
+      # Hibás PHP vagy JSON ne kerülhessen ki (a gyűjtő automatikusan pushol)
+      - name: Szintaktikai ellenőrzés
+        run: |
+          set -euo pipefail
+          find public -name '*.php' -print0 | xargs -0 -n1 -P4 php -l > /dev/null
+          find public -name '*.json' -print0 | xargs -0 -n1 jq empty
+          # Minden eseményképhez kell forrásmegjelölés, és fordítva
+          diff <(cd public/assets/events && ls *.jpg | sed 's/\.jpg$//' | sort) \
+               <(jq -r 'keys[]' public/assets/events/credits.json | sort)
+
       - name: Feltöltés FTP-n a Rackhostra
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:

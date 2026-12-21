@@ -2306,3 +2306,7 @@ body.agegate-lock { overflow: hidden; }
 :root[data-theme="dark"] .cal-tip__img {
   filter: brightness(.88);
 }
+
+/* Szabad licencű eseménykép forrásmegjelölése */
+.edh-credit { margin-top: 1.5rem; font-size: .8rem; opacity: .75; }
+.edh-credit a { color: inherit; }
