@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-21T18:00:00+01:00",
+  "generated_at": "2026-12-21T19:30:00+01:00",
   "events": [
     {
       "title": "Farkó-kő dűlőtúra | Borkóstoló finger food ételpárosítással",
@@ -111,6 +111,241 @@
       "description": "A Borháló Óvár eseménye Mosonmagyaróváron, a Witman-Parkban. Bor és csokoládé párosítása, kb. 3 órás kóstoló.",
       "start_datetime": "2027-01-08 18:00:00",
       "source_url": "https://www.facebook.com/events/1639848500675004/"
+    },
+    {
+      "title": "Pannonhalmi borvacsora",
+      "short_description": "Ötfogásos borvacsora a Pannonhalmi Főapátság Pincészetének boraival a balatonkenesei Hotel Marina-Port éttermében.",
+      "description": "A Hotel Marina-Port eseménye. Január 14-én a Hotel Marina-Port**** éttermében a Pannonhalmi Főapátság Pincészetének boraihoz komponált ötfogásos vacsora. A pannonhalmi pincészet Magyarország egyetlen olyan borászata, amely működő szerzetesrenddel él szimbiózisban.",
+      "start_datetime": "2027-01-14 19:00:00",
+      "end_datetime": null,
+      "venue_name": "Hotel Marina-Port",
+      "city": "Balatonkenese",
+      "region_name": "",
+      "website_url": "",
+      "facebook_url": "https://www.facebook.com/events/1511835827492534/",
+      "ticket_url": "",
+      "source_url": "https://www.facebook.com/events/1511835827492534/",
+      "categories": [
+        "gasztronomia",
+        "kostolo"
+      ],
+      "needs_review": true,
+      "price_info": "25 000 Ft/fő; 37 500 Ft/fő (szállásos csomag)"
+    },
+    {
+      "title": "Szeleshát Borvacsora a Bistorantban",
+      "short_description": "Hat borból és ételsorból álló borvacsora a Szeleshát Borászat tételeivel Szegeden.",
+      "description": "A Bistorant eseménye. Február 19-én a Szeleshát Borászat válogatott tételei (Olaszrizling 2026, Sauvignon Blanc 2026, Kékfrankos Rozé 2026, Kadarka 2025, Nomád 2022, Gubac 2023) kerülnek a poharakba, hozzájuk a séfek ételsora.",
+      "start_datetime": "2027-02-19 18:00:00",
+      "end_datetime": null,
+      "venue_name": "Bistorant",
+      "city": "Szeged",
+      "region_name": "",
+      "website_url": "",
+      "facebook_url": "https://www.facebook.com/events/1062500806870020/",
+      "ticket_url": "",
+      "source_url": "https://www.facebook.com/events/1062500806870020/",
+      "categories": [
+        "gasztronomia",
+        "kostolo"
+      ],
+      "needs_review": true,
+      "price_info": "16 900 Ft/fő"
+    },
+    {
+      "title": "Palkonya Vince Tour 2027",
+      "short_description": "Legfeljebb 60 fős téli Vince-napi kirándulás Palkonya négy helyszínén, borral és gasztronómiával.",
+      "description": "Vince-napi együttlét Palkonyán: a bor, a gasztronómia, a téli szőlőhegy és a közös élmények találkozása. A legfeljebb 60 fős program Palkonya négy helyszínét járja végig.",
+      "start_datetime": "2027-01-23 09:00:00",
+      "end_datetime": null,
+      "venue_name": "Palkonya",
+      "city": "Palkonya",
+      "region_name": "Villányi",
+      "website_url": "",
+      "facebook_url": "https://www.facebook.com/events/1169208678841172/",
+      "ticket_url": "https://www.tixa.hu/palkonya-vince-tour-2027",
+      "source_url": "https://www.facebook.com/events/1169208678841172/",
+      "categories": [
+        "borvideki-program",
+        "kostolo"
+      ],
+      "needs_review": true,
+      "price_info": "24 500 Ft/fő; 27 000 Ft/fő"
+    },
+    {
+      "title": "Vince-napi Dűlőtúra Mór",
+      "short_description": "Vince-napi pincetúra a Móri borvidéken: villásreggeli, borkóstoló és séta a Kecske-hegyen.",
+      "description": "A Móri Borvidék eseménye. Mór pincéinek felfedezése, téli szőlőhegyi séta, helyi borok kóstolója és vince-napi hagyományok. 11:00 vendégvárás a Brigád Pincészetben (villásreggeli, 5 tételes borkóstoló), 13:00 Vince-napi séta a Kecske-hegyen.",
+      "start_datetime": "2027-01-23 11:00:00",
+      "end_datetime": null,
+      "venue_name": "Brigád Pincészet",
+      "city": "Mór",
+      "region_name": "Móri",
+      "website_url": "",
+      "facebook_url": "https://www.facebook.com/events/2203771153552540/",
+      "ticket_url": "",
+      "source_url": "https://www.facebook.com/events/2203771153552540/",
+      "categories": [
+        "borvideki-program",
+        "kostolo"
+      ],
+      "needs_review": true,
+      "price_info": "19 900 Ft/fő"
+    },
+    {
+      "title": "Vino Camino Somló + Acoustic & Unplugged Fest 2027",
+      "short_description": "Egész hétvégés somlói borturisztikai program, 13 éves pincetúra-hagyományra építve, akusztikus fesztiválprogrammal.",
+      "description": "Harmadik alkalommal ezen a néven, több mint 13 éves somlói pincetúra-hagyományra épülő, egész hétvégés borturisztikai program, idén Acoustic & Unplugged Fest programmal. 2026-ban több mint 25 pincét és helyszínt kapcsolt össze.",
+      "start_datetime": "2027-06-18 00:00:00",
+      "end_datetime": "2027-06-20 00:00:00",
+      "venue_name": "Somló Kapuja Látogatóközpont",
+      "city": "Somlóvásárhely",
+      "region_name": "Somlói",
+      "website_url": "",
+      "facebook_url": "https://www.facebook.com/events/2195410617739936/",
+      "ticket_url": "",
+      "source_url": "https://www.facebook.com/events/2195410617739936/",
+      "categories": [
+        "borfesztival",
+        "borvideki-program",
+        "koncert"
+      ],
+      "needs_review": true,
+      "latitude": 47.13465,
+      "longitude": 17.37783
+    },
+    {
+      "title": "Szilveszteri bortúra – a Borbarátoktól a Fata Birtokig",
+      "short_description": "Szilveszteri bortúra a badacsonyi hegyen, a Borbarátoktól a Fata Birtokig.",
+      "description": "A Fata Pince és Borbarátok eseménye. December 31-én 11 órakor indul a séta a Borbarátoktól a Badacsony hegyének derekán, több kilátópontot érintve a Fata Birtokig. Indulás előtt törkölypálinkás áldomás és pogácsa, a Fata Birtokon zsíros kenyér és birtoklátogatás.",
+      "start_datetime": "2026-12-31 11:00:00",
+      "end_datetime": "2026-12-31 15:00:00",
+      "venue_name": "Borbarátok",
+      "city": "Badacsonytomaj",
+      "region_name": "Badacsonyi",
+      "website_url": "",
+      "facebook_url": "https://www.facebook.com/events/1154883840616471/",
+      "ticket_url": "",
+      "source_url": "https://www.facebook.com/events/1154883840616471/",
+      "categories": [
+        "borvideki-program",
+        "kostolo"
+      ],
+      "needs_review": true,
+      "price_info": "8 490 Ft/fő"
+    },
+    {
+      "title": "IV. Zamárdi Bortúra",
+      "short_description": "IV. Zamárdi Bortúra 2027. június 5-én, részletek később.",
+      "description": "A szervező egyelőre csak a dátumot közölte, a részletek hamarosan.",
+      "start_datetime": "2027-06-05 12:00:00",
+      "end_datetime": null,
+      "venue_name": "",
+      "city": "Zamárdi",
+      "region_name": "",
+      "website_url": "",
+      "facebook_url": "https://www.facebook.com/events/1302418355809730/",
+      "ticket_url": "",
+      "source_url": "https://www.facebook.com/events/1302418355809730/",
+      "categories": [
+        "borvideki-program"
+      ],
+      "needs_review": true
+    },
+    {
+      "title": "Világkörüli bortúra! – déli félteke borai Halimbán",
+      "short_description": "Borkóstoló a déli félteke borai köré (Új-Zéland, Dél-Afrika, Ausztrália, Argentína) a halimbai Gfellner Pincében.",
+      "description": "Az Ajkai Borospohár eseménye. Az új év alkalmából a déli féltekén kalandozunk: új-zélandi sauvignon blanc, dél-afrikai chenin blanc, ausztrál shiraz és argentin vörös, ételpárosítással.",
+      "start_datetime": "2027-01-29 18:00:00",
+      "end_datetime": "2027-01-29 21:00:00",
+      "venue_name": "Gfellner Pince",
+      "city": "Halimba",
+      "region_name": "",
+      "website_url": "",
+      "facebook_url": "https://www.facebook.com/events/1806176950480855/",
+      "ticket_url": "",
+      "source_url": "https://www.facebook.com/events/1806176950480855/",
+      "categories": [
+        "kostolo",
+        "gasztronomia"
+      ],
+      "needs_review": true,
+      "price_info": "9 000 Ft"
+    },
+    {
+      "title": "Szent János-napi borszentelés Lajoskomáromban",
+      "short_description": "Szent János-napi boráldás és újbor-szentelés ünnepi szentmise keretében.",
+      "description": "A Borszűrő Szent Mihály Borlovagrend és Gasztrokulturális Alapítvány hívja a boros gazdákat a Szent János-napi boráldásra és újbor-szentelésre a Borromei Szent Károly-templomban. A gazdák hozzák magukkal a megszentelni kívánt borokat.",
+      "start_datetime": "2026-12-27 11:00:00",
+      "end_datetime": null,
+      "venue_name": "Borromei Szent Károly-templom",
+      "city": "Lajoskomárom",
+      "region_name": "",
+      "website_url": "",
+      "facebook_url": "https://www.facebook.com/events/1881487383195564/",
+      "ticket_url": "",
+      "source_url": "https://www.facebook.com/events/1881487383195564/",
+      "categories": [
+        "borvideki-program"
+      ],
+      "needs_review": true
+    },
+    {
+      "title": "Szent János-napi borszentelés Lókúton",
+      "short_description": "Szent János-napi boráldás és újbor-szentelés a lókúti Szent Mihály-templomban.",
+      "description": "A Borszűrő Szent Mihály Borlovagrend és Gasztrokulturális Alapítvány hívja a boros gazdákat a Szent János-napi boráldásra és újbor-szentelésre a Szent Mihály-templomban, ünnepi szentmise keretében.",
+      "start_datetime": "2026-12-27 11:30:00",
+      "end_datetime": null,
+      "venue_name": "Szent Mihály-templom",
+      "city": "Lókút",
+      "region_name": "",
+      "website_url": "",
+      "facebook_url": "https://www.facebook.com/events/2234188767975509/",
+      "ticket_url": "",
+      "source_url": "https://www.facebook.com/events/2234188767975509/",
+      "categories": [
+        "borvideki-program"
+      ],
+      "needs_review": true
+    },
+    {
+      "title": "III. Vincze-napi Nyitott Pincék Hird",
+      "short_description": "Vincze-napi nyitott pincék a Pécs melletti Hird faluban, a helyi kistermelők boraival.",
+      "description": "A hirdi kistermelők 2027-ben is mikrotételekkel várják a látogatókat a Vincze-napi nyitott pincéken. A részletek hamarosan érkeznek.",
+      "start_datetime": "2027-01-23 10:00:00",
+      "end_datetime": null,
+      "venue_name": "",
+      "city": "Hird",
+      "region_name": "Pécsi",
+      "website_url": "",
+      "facebook_url": "https://www.facebook.com/events/2470470787090233/",
+      "ticket_url": "",
+      "source_url": "https://www.facebook.com/events/2470470787090233/",
+      "categories": [
+        "borvideki-program",
+        "kostolo"
+      ],
+      "needs_review": true
+    },
+    {
+      "title": "Bornapok 2027 – Gyenesdiás",
+      "short_description": "Bornapok a gyenesdiási Kárpáti Korzón, 2027. július 8–12.",
+      "description": "A József Attila Művelődési Ház és Könyvtár Gyenesdiás eseménye. A részletek hamarosan.",
+      "start_datetime": "2027-07-08 18:00:00",
+      "end_datetime": "2027-07-12 01:00:00",
+      "venue_name": "Kárpáti Korzó",
+      "city": "Gyenesdiás",
+      "region_name": "",
+      "website_url": "",
+      "facebook_url": "https://www.facebook.com/events/1069545679406291/",
+      "ticket_url": "",
+      "source_url": "https://www.facebook.com/events/1069545679406291/",
+      "categories": [
+        "borfesztival"
+      ],
+      "needs_review": true,
+      "latitude": 46.762102,
+      "longitude": 17.289781
     }
   ]
 }
