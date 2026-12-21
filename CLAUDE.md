@@ -205,6 +205,8 @@ mély URL-eken is jó). Újrageneráláshoz GDI+ script kell (nem a repóban).
   - Közös: kártya (`event-card`) / sor (`event-row`) naptár-dátumkockával, státusz-pirulákkal,
     `ItemList`+`Event` JSON-LD (SEO/AI). Cache-busting: `style.css?v=<filemtime>`.
   - `assets/style.css` — közös stíluslap (boros paletta CSS-változókban).
+  - `partials/promo-cards.php` — két felhívás-kártya (esemény beküldése, kiemelés) a kiemelt események
+    helyén; csak akkor látszik (`index.php`, `esemenyek.php`), ha épp nincs kiemelt esemény.
   - `partials/header.php`, `partials/footer.php` — közös layout váz (minden oldal ezt használja).
     - **18+ korkapu:** a `header.php` a `<body>` után egy áttetsző, teljes képernyős korellenőrző
       fátylat renderel (alatta látszik/blur a honlap), amíg nincs `hb_age=1` süti; a `footer.php`

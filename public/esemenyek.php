@@ -168,6 +168,12 @@ require __DIR__ . '/partials/header.php';
         <?php endforeach; ?>
       </div>
     </section>
+  <?php elseif ($showFeatured): /* nincs kiemelt: a helyén felhívás a szervezőknek */ ?>
+    <section class="events-section promo-short" aria-label="Szervezőknek">
+      <div class="events-grid">
+        <?php require __DIR__ . '/partials/promo-cards.php'; ?>
+      </div>
+    </section>
   <?php endif; ?>
 
     <section class="events-section">
