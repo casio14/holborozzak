@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-21T12:00:00+01:00",
+  "generated_at": "2026-12-21T18:00:00+01:00",
   "events": [
     {
       "title": "Farkó-kő dűlőtúra | Borkóstoló finger food ételpárosítással",
@@ -14,7 +14,10 @@
       "facebook_url": "https://www.facebook.com/events/2600454107089559/",
       "ticket_url": "",
       "source_url": "https://www.facebook.com/events/2600454107089559/",
-      "categories": ["kostolo", "borvideki-program"],
+      "categories": [
+        "kostolo",
+        "borvideki-program"
+      ],
       "needs_review": true
     },
     {
@@ -30,7 +33,9 @@
       "facebook_url": "https://www.facebook.com/events/29952335257790834/",
       "ticket_url": "https://www.boreskultura.hu/Ego-Wine-borkostolo",
       "source_url": "https://www.facebook.com/events/29952335257790834/",
-      "categories": ["kostolo"],
+      "categories": [
+        "kostolo"
+      ],
       "needs_review": true
     },
     {
@@ -46,8 +51,66 @@
       "facebook_url": "https://www.facebook.com/events/4622695147966878/",
       "ticket_url": "https://www.igyalokosan.hu/esemenyek/szaraz-november-borkostolo",
       "source_url": "https://www.facebook.com/events/4622695147966878/",
-      "categories": ["kostolo"],
+      "categories": [
+        "kostolo"
+      ],
       "needs_review": true
+    },
+    {
+      "end_datetime": null,
+      "venue_name": "Harsányi Dűlőbisztró",
+      "city": "Sárospatak",
+      "region_name": "Tokaji",
+      "website_url": "",
+      "facebook_url": "https://www.facebook.com/events/1151593193919047/",
+      "ticket_url": "",
+      "categories": [
+        "szureti-rendezveny",
+        "borvideki-program"
+      ],
+      "needs_review": true,
+      "title": "Harsányi Szüret 2027",
+      "short_description": "Szüreti nap a Harsányi Pincészet és Dűlőbisztró sárospataki birtokán, a Tokaji borvidéken.",
+      "description": "A Harsányi Pincészet és Dűlőbisztró szüreti rendezvénye Sárospatakon. A Facebook-esemény szerint ez az a nap, amikor együtt élhető át a szürettel járó hangulat. A részletes program az esemény oldalán olvasható.",
+      "start_datetime": "2027-09-11 12:00:00",
+      "source_url": "https://www.facebook.com/events/1151593193919047/"
+    },
+    {
+      "end_datetime": "2027-01-22 23:00:00",
+      "venue_name": "Soltész SIGNO Bistro & Bar",
+      "city": "Eger",
+      "region_name": "Egri",
+      "website_url": "",
+      "facebook_url": "https://www.facebook.com/events/1924872618395831/",
+      "ticket_url": "https://cooltix.hu/event/6b1281dcd823d5485ae09320",
+      "categories": [
+        "gasztronomia",
+        "kostolo"
+      ],
+      "needs_review": true,
+      "title": "Bukta Imre borvacsora a Soltész SIGNO Bistro & Bar-ban",
+      "short_description": "Borvacsora Bukta Imre Kossuth- és Munkácsy-díjas képzőművésszel, a Soltész borok címkéinek alkotójával Egerben.",
+      "description": "A Signo Bistro&Bar és a Soltész Borbirtok eseménye. Bukta Imre képzőművész személyesen mesél a Soltész borok címkéin látható munkáiról a borvacsora során.",
+      "start_datetime": "2027-01-22 18:00:00",
+      "source_url": "https://www.facebook.com/events/1924872618395831/"
+    },
+    {
+      "end_datetime": "2027-01-08 21:00:00",
+      "venue_name": "Witman-Park",
+      "city": "Mosonmagyaróvár",
+      "region_name": "",
+      "website_url": "",
+      "facebook_url": "https://www.facebook.com/events/1639848500675004/",
+      "ticket_url": "",
+      "categories": [
+        "kostolo"
+      ],
+      "needs_review": true,
+      "title": "Bor & Csokoládé Kóstoló",
+      "short_description": "Bor és csokoládé párosító kóstoló a mosonmagyaróvári Borháló Óvár szervezésében.",
+      "description": "A Borháló Óvár eseménye Mosonmagyaróváron, a Witman-Parkban. Bor és csokoládé párosítása, kb. 3 órás kóstoló.",
+      "start_datetime": "2027-01-08 18:00:00",
+      "source_url": "https://www.facebook.com/events/1639848500675004/"
     }
   ]
 }
