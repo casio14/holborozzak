@@ -115,7 +115,7 @@ A deploy végén a CI meghívja a szerver importját (`auto-import.php`), amely 
 
 - **azonnal közzéteszi**, ha a forrás megbízható (`AUTO_PUBLISH_HOSTS`), van jövőbeli dátum,
   település és leírás, él a forrásoldal, és nincs duplikátumgyanú;
-- **minden más jelölt marad** az admin → Jelöltek oldalon.
+- **minden más jelölt marad** az admin → Teendők oldalon.
 
 ### Képek (csak szabad licencű)
 
@@ -136,7 +136,7 @@ Commonson vagy az Openverse-en keress képet a helyszínről, a településről 
 Röviden: elmaradt/áthelyezett események (ha van); forrásonként hány eseményt találtál és hány
 újat adtál át; kihagyott kétesek és miért; **nem elérhető vagy 0 találatot adó források**
 (ez az oldal átalakulását is jelentheti). A jóváhagyásra várók helye:
-`https://holborozzak.hu/admin/jeloltek.php`.
+`https://holborozzak.hu/admin/`.
 
 ## Korlátok
 

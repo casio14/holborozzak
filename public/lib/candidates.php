@@ -8,6 +8,61 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/events.php';
 
+/**
+ * A 006-os migráció futásidőben (a DB kívülről nem érhető el): koordináta- és
+ * kategória-oszlopok a jelöltekhez, valamint a gyűjtések naplója. Csak bővít.
+ */
+function ensureCandidateSchema(PDO $pdo): void
+{
+    static $done = false;
+    if ($done) {
+        return;
+    }
+    $have = $pdo->query(
+        "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS
+          WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'event_candidates'"
+    )->fetchAll(PDO::FETCH_COLUMN);
+    foreach ([
+        'latitude'   => 'DECIMAL(10,7) DEFAULT NULL',
+        'longitude'  => 'DECIMAL(10,7) DEFAULT NULL',
+        'categories' => 'VARCHAR(255) DEFAULT NULL',
+    ] as $col => $def) {
+        if ($have && !in_array($col, $have, true)) {
+            try {
+                $pdo->exec("ALTER TABLE event_candidates ADD COLUMN {$col} {$def}");
+            } catch (PDOException $e) {
+                if ((int) ($e->errorInfo[1] ?? 0) !== 1060) { // 1060: egy párhuzamos kérés már felvette
+                    throw $e;
+                }
+            }
+        }
+    }
+    $pdo->exec(
+        "CREATE TABLE IF NOT EXISTS collect_runs (
+            id         INT UNSIGNED NOT NULL AUTO_INCREMENT,
+            file       VARCHAR(60)  NOT NULL,
+            file_hash  CHAR(40)     NOT NULL,
+            run_at     DATETIME     NOT NULL,
+            found      INT UNSIGNED NOT NULL DEFAULT 0,
+            added      INT UNSIGNED NOT NULL DEFAULT 0,
+            published  INT UNSIGNED NOT NULL DEFAULT 0,
+            errors     VARCHAR(500) DEFAULT NULL,
+            PRIMARY KEY (id),
+            UNIQUE KEY uq_cr_file_hash (file, file_hash),
+            KEY idx_cr_file_time (file, run_at)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
+    );
+    $done = true;
+}
+
+/** Slug-alap a címből + évszám; ha a cím már az évszámmal végződik, nem duplázza. */
+function eventSlugBase(string $title, ?string $start): string
+{
+    $year = $start ? (new DateTimeImmutable($start))->format('Y') : date('Y');
+    $base = trim(substr(slugify($title), 0, 200), '-'); // a slug oszlop 255 karakteres
+    return substr($base, -5) === '-' . $year ? $base : $base . '-' . $year;
+}
+
 /** Normalizált kulcs az ismétlődés-szűréshez: ékezettelen cím | nap | város. */
 function candidateDedupKey(string $title, ?string $start, ?string $city): string
 {
@@ -63,15 +118,10 @@ function eventDuplicate(PDO $pdo, string $title, ?string $start, ?string $city):
 /** Jelölt-sor → új esemény a megadott állapottal ('draft' | 'published'). Visszaadja az id-t. */
 function createEventFromCandidate(PDO $pdo, array $cand, string $status): int
 {
-    $year = $cand['start_datetime'] ? (new DateTimeImmutable($cand['start_datetime']))->format('Y') : date('Y');
-    $base = trim(substr(slugify($cand['title']), 0, 200), '-'); // a slug oszlop 255 karakteres
-    // Ha a cím már évszámmal végződik, ne duplázzuk (…-2027-2027)
-    if (substr($base, -5) !== '-' . $year) {
-        $base .= '-' . $year;
-    }
-
     $row = [
-        'slug'      => uniqueEventSlug($pdo, $base),
+        'slug'      => uniqueEventSlug($pdo, eventSlugBase((string) $cand['title'], $cand['start_datetime'])),
+        'latitude'  => $cand['latitude'] ?? null,
+        'longitude' => $cand['longitude'] ?? null,
         'region_id' => regionIdByName($pdo, $cand['region_name']),
         'is_free'   => (int) $cand['is_free'],
         'status'    => $status,
@@ -85,7 +135,15 @@ function createEventFromCandidate(PDO $pdo, array $cand, string $status): int
         'INSERT INTO events (' . implode(', ', $cols) . ')
          VALUES (' . implode(', ', array_fill(0, count($cols), '?')) . ')'
     )->execute(array_values($row));
-    return (int) $pdo->lastInsertId();
+    $id = (int) $pdo->lastInsertId();
+
+    $st = $pdo->prepare(
+        'INSERT IGNORE INTO event_categories (event_id, category_id) SELECT ?, id FROM categories WHERE slug = ?'
+    );
+    foreach (array_filter(explode(',', (string) ($cand['categories'] ?? ''))) as $slug) {
+        $st->execute([$id, $slug]);
+    }
+    return $id;
 }
 
 /** Borvidék-név → wine_regions.id (ékezet-érzéketlen, részleges egyezés). */

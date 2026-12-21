@@ -5,14 +5,14 @@ declare(strict_types=1);
 // részletoldal kinézetével. Draftnál is működik (a publikus oldal csak published-öt mutat).
 
 require __DIR__ . '/auth.php';
-require __DIR__ . '/../lib/events.php';
+require __DIR__ . '/../lib/admin_ui.php';
 require_admin();
 
 $id = (int) ($_GET['id'] ?? 0);
 $event = null;
 try {
     $pdo = db();
-    $sql = "SELECT e.*, r.name AS region_name, r.image_url AS region_image_url,
+    $sql = "SELECT e.*, r.name AS region_name, r.slug AS region_slug, r.image_url AS region_image_url,
                    GROUP_CONCAT(DISTINCT c.name ORDER BY c.name SEPARATOR '||') AS cat_names
             FROM events e
             LEFT JOIN wine_regions r ON r.id = e.region_id
@@ -30,7 +30,7 @@ try {
 
 if (!$event) {
     http_response_code(404);
-    echo 'Az esemény nem található. <a href="index.php">Vissza</a>';
+    echo 'Az esemény nem található. <a href="esemenyek.php">Vissza</a>';
     exit;
 }
 
@@ -45,12 +45,6 @@ $mapsLink = $hasGeo
 
 $STATUS_LABEL = ['draft' => 'Beérkezett (draft)', 'published' => 'Közzétett', 'cancelled' => 'Lemondott'];
 $cssVer = @filemtime(__DIR__ . '/../assets/style.css') ?: time();
-
-/** Admin (/admin/) alól a relatív kép-utakat egy szinttel feljebbre igazítjuk. */
-function pimg(string $src): string
-{
-    return preg_match('#^https?://#i', $src) ? $src : '../' . ltrim($src, '/');
-}
 ?>
 <!DOCTYPE html>
 <html lang="hu">
@@ -67,16 +61,16 @@ function pimg(string $src): string
 <body class="admin-body">
   <div class="admin-bar">
     <span class="admin-bar__title">Esemény-előnézet — <?= h($STATUS_LABEL[$event['status']] ?? $event['status']) ?></span>
-    <span class="admin-bar__links"><a href="edit.php?id=<?= $id ?>">Szerkesztés</a> <a href="index.php">← Vissza</a></span>
+    <span class="admin-bar__links"><a href="edit.php?id=<?= $id ?>">Szerkesztés</a> <a href="esemenyek.php">← Események</a></span>
   </div>
 
   <article class="edh-detail">
     <div class="edh">
       <div class="edh__img">
-        <img src="<?= h(pimg(eventImage($event))) ?>" alt="<?= h($event['image_alt'] ?: $event['title']) ?>">
+        <img src="<?= h(adminImg(eventImage($event))) ?>" alt="<?= h($event['image_alt'] ?: $event['title']) ?>">
       </div>
       <div class="edh__inner">
-        <a class="edh__back" href="index.php">← Vissza a listához</a>
+        <a class="edh__back" href="esemenyek.php">← Vissza a listához</a>
         <div class="edh__tags">
           <?php if ((int) $event['is_featured'] === 1): ?><span class="tag tag--featured">★ Kiemelt</span><?php endif; ?>
           <?php foreach ($cats as $cn): ?><span class="tag"><?= h($cn) ?></span><?php endforeach; ?>

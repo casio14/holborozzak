@@ -5,27 +5,23 @@ declare(strict_types=1);
 // A valódi részletoldal V2 elrendezését használja (edh hero + edh-layout + edh-card).
 
 require __DIR__ . '/auth.php';
-require __DIR__ . '/../lib/events.php';
-require __DIR__ . '/../lib/candidates.php';
+require __DIR__ . '/../lib/admin_ui.php';
 require_admin();
 
 $id = (int) ($_GET['id'] ?? 0);
 $cand = null;
-$regionImage = null;
+$ev = [];
 try {
     $pdo = db();
     $st = $pdo->prepare('SELECT * FROM event_candidates WHERE id = ? LIMIT 1');
     $st->execute([$id]);
     $cand = $st->fetch() ?: null;
-    if ($cand && !empty($cand['region_name'])) {
-        $needle = foldText((string) $cand['region_name']);
-        foreach ($pdo->query('SELECT name, image_url FROM wine_regions') as $r) {
-            $rn = foldText((string) $r['name']);
-            if ($rn === $needle || strpos($rn, $needle) !== false || strpos($needle, $rn) !== false) {
-                $regionImage = $r['image_url'] ?: null;
-                break;
-            }
+    if ($cand) {
+        $regions = [];
+        foreach ($pdo->query('SELECT id, name, slug, image_url FROM wine_regions') as $r) {
+            $regions[(int) $r['id']] = $r;
         }
+        $ev = decorateCandidate($cand, $regions, regionIdByName($pdo, $cand['region_name']));
     }
 } catch (Throwable $e) {
     error_log('jelolt-preview hiba: ' . $e->getMessage());
@@ -33,25 +29,14 @@ try {
 
 if (!$cand) {
     http_response_code(404);
-    echo 'A jelölt nem található. <a href="jeloltek.php">Vissza</a>';
+    echo 'A jelölt nem található. <a href="index.php">Vissza</a>';
     exit;
 }
 
-// Esemény-szerű tömb a megjelenítő segédfüggvényekhez
-$ev = [
-    'image_url'        => $cand['image_url'],
-    'region_image_url' => $regionImage,
-];
 $locText = trim((string) (($cand['venue_name'] ? $cand['venue_name'] . ', ' : '') . ($cand['city'] ?? '')));
 $priceText = (int) $cand['is_free'] === 1 ? 'Ingyenes' : (!empty($cand['price_info']) ? $cand['price_info'] : '');
 $st = $cand['start_datetime'] ? eventStatus($cand['start_datetime'], $cand['end_datetime']) : null;
 $cssVer = @filemtime(__DIR__ . '/../assets/style.css') ?: time();
-
-/** Admin (/admin/) alól a relatív kép-utakat egy szinttel feljebbre igazítjuk. */
-function pimg(string $src): string
-{
-    return preg_match('#^https?://#i', $src) ? $src : '../' . ltrim($src, '/');
-}
 ?>
 <!DOCTYPE html>
 <html lang="hu">
@@ -65,16 +50,16 @@ function pimg(string $src): string
 <body class="admin-body">
   <div class="admin-bar">
     <span class="admin-bar__title">Jelölt-előnézet (nem publikus)</span>
-    <span><a href="jeloltek.php">← Vissza a jelöltekhez</a></span>
+    <span class="admin-bar__links"><a href="edit.php?jelolt=<?= $id ?>">Javítás</a> <a href="index.php">← Vissza a teendőkhöz</a></span>
   </div>
 
   <article class="edh-detail">
     <div class="edh">
       <div class="edh__img">
-        <img src="<?= h(pimg(eventImage($ev))) ?>" alt="<?= h($cand['title']) ?>">
+        <img src="<?= h(adminImg(eventImage($ev))) ?>" alt="<?= h($cand['title']) ?>">
       </div>
       <div class="edh__inner">
-        <a class="edh__back" href="jeloltek.php">← Vissza a jelöltekhez</a>
+        <a class="edh__back" href="index.php">← Vissza a teendőkhöz</a>
         <h1><?= h($cand['title']) ?></h1>
         <?php if ($cand['start_datetime']): ?>
         <div class="edh__when">

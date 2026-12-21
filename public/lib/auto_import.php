@@ -5,7 +5,7 @@ declare(strict_types=1);
  * Automatikus esemény-import: a gyűjtő által deployolt JSON-fájlok → jelöltek, és a
  * szigorú szabályoknak megfelelő tételek azonnali közzététele.
  *
- * Hívja: auto-import.php (a deploy végén a CI) és admin/jeloltek.php (megnyitáskor).
+ * Hívja: auto-import.php (a deploy végén a CI) és admin/index.php (megnyitáskor).
  * Csak az ÚJONNAN beolvasott tétel kerülhet ki magától — a korábban várakozó
  * jelöltekhez nem nyúl.
  */
@@ -152,6 +152,14 @@ function autoPublishBlocker(PDO $pdo, array $c, array $raw): ?string
 /** A gyűjtő-fájl egy tétele → event_candidates mezők (tisztítva). */
 function candidateFromRaw(array $d): array
 {
+    // Csak Magyarország befoglaló téglalapján belüli koordinátát fogadunk el.
+    $lat = $d['latitude'] ?? null;
+    $lng = $d['longitude'] ?? null;
+    $geo = is_numeric($lat) && is_numeric($lng) && $lat >= 45.7 && $lat <= 48.6 && $lng >= 16.1 && $lng <= 22.95;
+    $cats = array_filter((array) ($d['categories'] ?? []), static function ($c): bool {
+        return is_string($c) && preg_match('/^[a-z0-9-]{1,40}$/', $c) === 1;
+    });
+
     return [
         'source_url'        => cleanUrl($d['source_url'] ?? ''),
         'title'             => (string) cleanText($d['title'] ?? '', 255),
@@ -168,30 +176,39 @@ function candidateFromRaw(array $d): array
         'is_free'           => !empty($d['is_free']) ? 1 : 0,
         'price_info'        => cleanText($d['price_info'] ?? '', 255),
         'image_url'         => cleanUrl($d['image_url'] ?? ''),
+        'latitude'          => $geo ? (float) $lat : null,
+        'longitude'         => $geo ? (float) $lng : null,
+        'categories'        => $cats ? implode(',', array_slice(array_unique($cats), 0, 6)) : null,
     ];
 }
 
-/** Koordináta és címkék a közvetlenül közzétett eseményhez (a jelölt-táblában nincs helyük). */
-function addPublishedExtras(PDO $pdo, int $eventId, array $raw): void
+/** Várakozó jelölt pótlása: a régebben, koordináta/kategória nélkül felvett sorokhoz. */
+function fillCandidateExtras(PDO $pdo, string $dedupKey, array $c): void
 {
-    $lat = $raw['latitude'] ?? null;
-    $lng = $raw['longitude'] ?? null;
-    // Csak Magyarország befoglaló téglalapján belüli koordinátát fogadunk el.
-    if (is_numeric($lat) && is_numeric($lng)
-        && $lat >= 45.7 && $lat <= 48.6 && $lng >= 16.1 && $lng <= 22.95) {
-        $pdo->prepare('UPDATE events SET latitude = ?, longitude = ? WHERE id = ?')
-            ->execute([(float) $lat, (float) $lng, $eventId]);
+    if ($c['latitude'] === null && $c['categories'] === null) {
+        return;
     }
-    if (is_array($raw['categories'] ?? null)) {
-        $st = $pdo->prepare(
-            'INSERT IGNORE INTO event_categories (event_id, category_id) SELECT ?, id FROM categories WHERE slug = ?'
-        );
-        foreach ($raw['categories'] as $slug) {
-            if (is_string($slug)) {
-                $st->execute([$eventId, $slug]);
-            }
-        }
-    }
+    $pdo->prepare(
+        "UPDATE event_candidates SET latitude = ?, longitude = ?, categories = ?
+          WHERE dedup_key = ? AND status = 'new' AND latitude IS NULL AND categories IS NULL"
+    )->execute([$c['latitude'], $c['longitude'], $c['categories'], $dedupKey]);
+}
+
+/**
+ * Gyűjtés-napló az admin áttekintőhöz. Egy fájl-tartalom = egy futás; ugyanannak az újbóli
+ * beolvasása csak hozzáad. Időpont: a fájl feltöltése (a deploy csak a változott fájlt tölti fel).
+ */
+function logCollectRun(PDO $pdo, string $path, string $json, int $found, int $added, int $published, string $errors): void
+{
+    $pdo->prepare(
+        'INSERT INTO collect_runs (file, file_hash, run_at, found, added, published, errors)
+         VALUES (?, ?, ?, ?, ?, ?, ?)
+         ON DUPLICATE KEY UPDATE added = added + VALUES(added), published = published + VALUES(published),
+                                 errors = VALUES(errors)'
+    )->execute([
+        basename($path), sha1($json), date('Y-m-d H:i:s', (int) @filemtime($path) ?: time()),
+        $found, $added, $published, $errors !== '' ? mb_substr($errors, 0, 500) : null,
+    ]);
 }
 
 /**
@@ -201,6 +218,8 @@ function addPublishedExtras(PDO $pdo, int $eventId, array $raw): void
 function runAutoImport(PDO $pdo, string $dir, int $budgetSec = 30): array
 {
     $res = ['added' => 0, 'skipped' => 0, 'remaining' => 0, 'published' => [], 'held' => [], 'errors' => []];
+
+    ensureCandidateSchema($pdo);
 
     // Egyszerre csak egy import fusson (admin-oldal megnyitása + deploy egybeeshet)
     if ((int) $pdo->query("SELECT GET_LOCK('hb_auto_import', 5)")->fetchColumn() !== 1) {
@@ -216,9 +235,12 @@ function runAutoImport(PDO $pdo, string $dir, int $budgetSec = 30): array
             if (!is_file($path)) {
                 continue;
             }
-            $data = json_decode((string) file_get_contents($path), true);
+            $json = (string) file_get_contents($path);
+            $before = [$res['added'], count($res['published']), count($res['errors'])];
+            $data = json_decode($json, true);
             if (!is_array($data) || !is_array($data['events'] ?? null)) {
                 $res['errors'][] = $file . ': hibás JSON';
+                logCollectRun($pdo, $path, $json, 0, 0, 0, 'hibás JSON');
                 continue;
             }
             foreach ($data['events'] as $raw) {
@@ -235,6 +257,7 @@ function runAutoImport(PDO $pdo, string $dir, int $budgetSec = 30): array
                 }
                 $dedup = candidateDedupKey($c['title'], $start, $c['city']);
                 if (candidateDuplicate($pdo, $dedup) || eventDuplicate($pdo, $c['title'], $start, $c['city'])) {
+                    fillCandidateExtras($pdo, $dedup, $c);
                     $res['skipped']++;
                     continue;
                 }
@@ -261,8 +284,7 @@ function runAutoImport(PDO $pdo, string $dir, int $budgetSec = 30): array
                         if ($c['is_free'] && !preg_match('/ingyenes|dijmentes|dijtalan|dij nelkul/', $text)) {
                             $c['is_free'] = 0;
                         }
-                        $eventId = createEventFromCandidate($pdo, $c, 'published');
-                        addPublishedExtras($pdo, $eventId, $raw);
+                        createEventFromCandidate($pdo, $c, 'published');
                     }
                     $pdo->commit();
 
@@ -280,6 +302,10 @@ function runAutoImport(PDO $pdo, string $dir, int $budgetSec = 30): array
                     $res['errors'][] = $c['title'] . ': adatbázis-hiba';
                 }
             }
+            logCollectRun(
+                $pdo, $path, $json, count($data['events']), $res['added'] - $before[0],
+                count($res['published']) - $before[1], implode('; ', array_slice($res['errors'], $before[2]))
+            );
         }
     } finally {
         $pdo->query("SELECT RELEASE_LOCK('hb_auto_import')")->fetchAll();

@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 require __DIR__ . '/auth.php';
-require __DIR__ . '/../lib/events.php';
+require __DIR__ . '/../lib/admin_ui.php';
 require_admin();
 
 /** MySQL DATETIME → <input type="datetime-local"> érték (Y-m-dTH:i). */
@@ -20,6 +20,8 @@ function dtLocal(?string $dt): string
 
 $id = (int) ($_GET['id'] ?? ($_POST['id'] ?? 0));
 $isNew = ($id <= 0);               // id nélkül = új esemény felvétele
+$candId = $isNew ? (int) ($_GET['jelolt'] ?? ($_POST['jelolt'] ?? 0)) : 0; // jelöltből készül
+$copyId = $isNew ? (int) ($_GET['masolat'] ?? 0) : 0;                       // másolat jövő évre
 $errors = [];
 $saved = (($_GET['mentve'] ?? '') === 'ok');
 
@@ -43,12 +45,43 @@ if (!$isNew && $pdo) {
     }
     if (!$event) {
         http_response_code(404);
-        echo 'Esemény nem található. <a href="index.php">Vissza</a>';
+        echo 'Esemény nem található. <a href="esemenyek.php">Vissza</a>';
         exit;
     }
 }
 if ($isNew) {
     $event = ['status' => 'draft']; // üres űrlap, alapértelmezett állapot
+}
+$cand = null;
+if ($candId > 0 && $pdo) {
+    ensureCandidateSchema($pdo);
+    $st = $pdo->prepare("SELECT * FROM event_candidates WHERE id = ? AND status = 'new'");
+    $st->execute([$candId]);
+    $cand = $st->fetch() ?: null;
+    if (!$cand) {
+        adminFlash('Ez a jelölt már nem vár jóváhagyásra.', false);
+        header('Location: index.php');
+        exit;
+    }
+    $event = array_merge($cand, [
+        'status'    => 'draft',
+        'region_id' => regionIdByName($pdo, $cand['region_name']),
+        'cat_slugs' => array_filter(explode(',', (string) $cand['categories'])),
+    ]);
+}
+if ($copyId > 0 && $pdo && ($src = fetchEventByIdAdmin($pdo, $copyId))) {
+    // 52 hét: a hét napja megmarad. A jegy-link, az ár és a Facebook-esemény évente más.
+    $shift = static function (?string $d): ?string {
+        return $d ? (new DateTimeImmutable($d))->modify('+364 days')->format('Y-m-d H:i:s') : null;
+    };
+    $event = array_merge($src, [
+        'status' => 'draft', 'is_featured' => 0, 'ticket_url' => '', 'price_info' => '', 'facebook_url' => '',
+        'start_datetime' => $shift($src['start_datetime']),
+        'end_datetime'   => $shift($src['end_datetime']),
+    ]);
+    $year = (int) substr($src['start_datetime'], 0, 4);
+    $event['title'] = str_replace((string) $year, (string) ($year + 1), $src['title']);
+    unset($event['slug'], $event['id']);
 }
 
 // --- Mentés ---
@@ -79,7 +112,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $lng      = trim((string) ($_POST['longitude'] ?? ''));
     $isFree   = isset($_POST['is_free']) ? 1 : 0;
     $isFeat   = isset($_POST['is_featured']) ? 1 : 0;
-    $status   = (string) ($_POST['status'] ?? 'draft');
+    $status   = isset($_POST['publish']) ? 'published' : (string) ($_POST['status'] ?? 'draft');
     $catSlugs = (array) ($_POST['kategoriak'] ?? []);
 
     if ($f['title'] === '')                                 { $errors[] = 'Az esemény neve kötelező.'; }
@@ -117,10 +150,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 ':status'     => $status,
             ];
 
+            $pdo->beginTransaction();
+            if ($cand) {
+                // A jelölt lezárása egyben zár: dupla mentésből nem lesz két esemény
+                $upd = $pdo->prepare("UPDATE event_candidates SET status = 'approved' WHERE id = ? AND status = 'new'");
+                $upd->execute([$candId]);
+                if ($upd->rowCount() !== 1) {
+                    throw new RuntimeException('a jelöltet közben már feldolgozták');
+                }
+            }
             if ($isNew) {
-                // Új esemény: ütközésmentes slug a címből + évszám, majd beszúrás.
-                $year = (new DateTimeImmutable((string) $start))->format('Y');
-                $params[':slug'] = uniqueEventSlug($pdo, slugify($f['title']) . '-' . $year);
+                // Új esemény: ütközésmentes slug a címből + évszám. Jelöltnél az eredeti címből,
+                // mert a hozzá gyűjtött kép (assets/events/<slug>.jpg) ahhoz tartozik.
+                $params[':slug'] = uniqueEventSlug($pdo, eventSlugBase(
+                    $cand ? (string) $cand['title'] : $f['title'],
+                    $cand ? ($cand['start_datetime'] ?? $start) : $start
+                ));
                 $pdo->prepare(
                     "INSERT INTO events
                         (slug, title, short_description, description, start_datetime, end_datetime,
@@ -165,9 +210,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
             }
 
+            $pdo->commit();
+            if (isset($_POST['publish'])) {
+                $st = $pdo->prepare('SELECT slug FROM events WHERE id = ?');
+                $st->execute([$id]);
+                adminFlash('Mentve és közzétéve: „' . $f['title'] . '”.', true, null,
+                    ['../esemeny/' . $st->fetchColumn(), 'Megnézem ↗']);
+                header('Location: index.php');
+                exit;
+            }
             header('Location: edit.php?id=' . $id . '&mentve=ok');
             exit;
         } catch (Throwable $e) {
+            if ($pdo && $pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            if ($isNew) {
+                $id = 0; // a visszavont beszúrás azonosítója ne maradjon az űrlapon
+            }
             error_log('admin/edit.php mentés hiba: ' . $e->getMessage());
             $errors[] = 'Hiba történt a mentés során.';
         }
@@ -199,15 +259,27 @@ $catSel = (array) ($event['cat_slugs'] ?? []);
   <meta name="robots" content="noindex,nofollow">
   <title><?= $isNew ? 'Új esemény' : 'Szerkesztés' ?> — admin</title>
   <link rel="stylesheet" href="../assets/style.css?v=<?= $cssVer ?>">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 </head>
 <body class="admin-body">
-  <div class="admin-bar">
-    <span class="admin-bar__title">holborozzak.hu — admin</span>
-    <span class="admin-bar__links"><a href="index.php">← Vissza a listához</a> <a href="logout.php">Kilépés</a></span>
-  </div>
+  <?php $ADMIN_PAGE = $cand ? 'index.php' : 'esemenyek.php'; require __DIR__ . '/partials/nav.php'; ?>
 
   <main class="admin-main">
-    <h1><?= $isNew ? 'Új esemény hozzáadása' : 'Esemény szerkesztése' ?></h1>
+    <div class="admin-head">
+      <h1><?= $cand ? 'Jelölt javítása' : ($copyId ? 'Másolat a következő évre' : ($isNew ? 'Új esemény' : 'Esemény szerkesztése')) ?></h1>
+      <?php if (!$isNew): ?>
+        <span class="admin-bar__links">
+          <a class="admin-btn" href="esemeny-preview.php?id=<?= $id ?>" target="_blank" rel="noopener">Előnézet ↗</a>
+          <?php if (($event['status'] ?? '') === 'published'): ?><a class="admin-btn" href="../esemeny/<?= h($event['slug'] ?? '') ?>" target="_blank" rel="noopener">Megnézem az oldalon ↗</a><?php endif; ?>
+          <a class="admin-btn" href="edit.php?masolat=<?= $id ?>">Másolás jövő évre</a>
+        </span>
+      <?php elseif ($cand && cleanUrl($cand['source_url'])): ?>
+        <a class="admin-btn" href="<?= h($cand['source_url']) ?>" target="_blank" rel="noopener noreferrer">Forrás megnyitása ↗</a>
+      <?php endif; ?>
+    </div>
+    <?php if ($copyId): ?>
+      <div class="admin-msg">Az esemény adatait átmásoltam, a dátumot 52 héttel későbbre tettem. Ellenőrizd a dátumot és a leírást, majd add meg az új jegy-linket és árat. Mentésig semmi nem jön létre.</div>
+    <?php endif; ?>
 
     <?php if ($saved): ?>
       <div class="admin-msg">Mentve. ✓</div>
@@ -222,13 +294,14 @@ $catSel = (array) ($event['cat_slugs'] ?? []);
     <form class="submit-form" method="post" action="edit.php<?= $isNew ? '' : '?id=' . $id ?>">
       <input type="hidden" name="csrf" value="<?= h($csrf) ?>">
       <input type="hidden" name="id" value="<?= $id ?>">
+      <?php if ($cand): ?><input type="hidden" name="jelolt" value="<?= $candId ?>"><?php endif; ?>
 
       <h2 class="form-section-title">Állapot</h2>
       <div class="form-grid">
         <div class="field">
           <label for="status">Állapot</label>
           <select id="status" name="status">
-            <?php foreach (['draft' => 'Beérkezett (draft)', 'published' => 'Közzétett', 'cancelled' => 'Lemondott'] as $k => $lbl): ?>
+            <?php foreach (['draft' => 'Piszkozat', 'published' => 'Közzétett', 'cancelled' => 'Elvetett / lemondott'] as $k => $lbl): ?>
               <option value="<?= $k ?>"<?= ($event['status'] ?? 'draft') === $k ? ' selected' : '' ?>><?= h($lbl) ?></option>
             <?php endforeach; ?>
           </select>
@@ -315,10 +388,14 @@ $catSel = (array) ($event['cat_slugs'] ?? []);
             <?php endforeach; ?>
           </select>
         </div>
+        <div class="field field--full">
+          <label id="pick-label">Hely a térképen</label>
+          <div id="pick-map" class="pick-map" role="application" aria-labelledby="pick-label"></div>
+          <span class="field__hint">Kattints a helyszínre, vagy húzd arrébb a jelölőt. A koordinátákat magától kitölti.</span>
+        </div>
         <div class="field">
           <label for="latitude">Szélesség (latitude)</label>
           <input type="text" id="latitude" name="latitude" value="<?= h((string) ($event['latitude'] ?? '')) ?>" placeholder="pl. 47.4979">
-          <span class="field__hint">A térképhez. Google Mapsen: jobb klikk → a koordináták.</span>
         </div>
         <div class="field">
           <label for="longitude">Hosszúság (longitude)</label>
@@ -359,13 +436,43 @@ $catSel = (array) ($event['cat_slugs'] ?? []);
       </div>
 
       <div class="form-actions">
-        <button type="submit" class="btn btn--primary"><?= $isNew ? 'Esemény létrehozása' : 'Mentés' ?></button>
-        <a class="form-note" href="index.php">Mégse</a>
+        <?php $isPub = ($event['status'] ?? '') === 'published'; /* Enterre az első gomb sül el: a sima mentés */ ?>
+        <button type="submit" class="btn <?= $isPub ? 'btn--primary' : 'btn--ghost' ?>">Mentés</button>
+        <?php if (!$isPub): ?><button type="submit" name="publish" value="1" class="btn btn--primary">Mentés és közzététel</button><?php endif; ?>
+        <a class="form-note" href="<?= $cand ? 'index.php' : 'esemenyek.php' ?>">Mégse</a>
       </div>
     </form>
   </main>
 
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script>
+    // Helyszín-választó térkép: a két koordináta-mező a forrás, a jelölő ezt követi (és fordítva).
+    (function () {
+      var box = document.getElementById('pick-map');
+      if (typeof L === 'undefined') { box.parentNode.hidden = true; return; }
+      var lat = document.getElementById('latitude'), lng = document.getElementById('longitude'), marker = null;
+      var map = L.map(box, { scrollWheelZoom: false }).setView([47.16, 19.5], 7);
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> közreműködők'
+      }).addTo(map);
+      var icon = L.divIcon({ className: 'grape-dot', html: '', iconSize: [18, 18], iconAnchor: [9, 9] });
+      function fill(p) { lat.value = p.lat.toFixed(6); lng.value = p.lng.toFixed(6); }
+      function place(p) {
+        if (marker) { marker.setLatLng(p); return; }
+        marker = L.marker(p, { icon: icon, draggable: true }).addTo(map);
+        marker.on('dragend', function () { fill(marker.getLatLng()); });
+      }
+      function fromFields() {
+        var a = parseFloat(lat.value), b = parseFloat(lng.value);
+        if (isNaN(a) || isNaN(b)) { if (marker) { marker.remove(); marker = null; } return; }
+        place([a, b]); map.setView([a, b], 14);
+      }
+      map.on('click', function (e) { place(e.latlng); fill(e.latlng); });
+      lat.addEventListener('change', fromFields);
+      lng.addEventListener('change', fromFields);
+      fromFields();
+    })();
+
     // Progresszív rich-text szerkesztő: JS nélkül a sima <textarea> marad használatban.
     (function () {
       var wraps = document.querySelectorAll('[data-rte]');

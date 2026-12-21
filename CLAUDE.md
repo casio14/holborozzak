@@ -173,15 +173,17 @@ mély URL-eken is jó). Újrageneráláshoz GDI+ script kell (nem a repóban).
     (`events.submitter_name/email`, NEM publikus; migráció `003`). `noindex`. A beküldött
     esemény jóváhagyásra vár.
   - **`admin/`** — védett admin felület (session-alapú belépés). `auth.php` (session +
-    `require_admin()` + CSRF helperek), `login.php`/`logout.php`, `index.php` (jóváhagyásra
-    események kezelése). `index.php`: státusz-fülek (Beérkezett/Közzétett/Lemondott) +
-    művelet-gombok; `action.php`: státuszváltás (publish/cancel/draft) + kiemelés-kapcsoló
-    (POST+CSRF, PRG); `edit.php`: teljes szerkesztő (mezők, állapot, kiemelés, kép,
-    kategóriák újraírása) — **kézi esemény-felvétel is**: id nélkül hívva üres űrlap +
-    INSERT (a listaoldal „+ Új esemény" gombjáról). A részletes leírás **rich-text
-    szerkesztő** (félkövér/dőlt/listák/link), mentéskor `sanitizeRichHtml()` fertőtlenít. `jeloltek.php`: **esemény-jelöltek** (automatikus gyűjtés 1. fázis) —
-    „Import URL-ből" (a `lib/ai.php` Claude-hívással kinyeri az esemény adatait egy
-    weboldalból), dedup (`lib/candidates.php`), jóváhagyás → `draft` event / elvetés.
+    `require_admin()` + CSRF helperek), `login.php`/`logout.php`.
+    `index.php` = **Teendők**: gyűjtött jelöltek + beküldött piszkozatok egy listában, áttekintő
+    sávval (gyűjtések utolsó futása, hiányos események), „Eszközök” (ismétlődés-szűrés, és ha van
+    Anthropic-kulcs, URL-import a `lib/ai.php`-val). `esemenyek.php`: eseménylista (fent lévő /
+    hiányos / lezajlott / piszkozat / elvetett) + kereső. `action.php`: minden egykattintásos
+    művelet (POST+CSRF, PRG, visszavonással). `edit.php`: szerkesztő — `?jelolt=ID` jelöltet javít
+    (mentéskor esemény lesz belőle, a slug az eredeti címből készül, mert a kép ahhoz tartozik),
+    `?masolat=ID` másolat a következő évre, id nélkül új esemény; helyszín térképre kattintva.
+    A részletes leírás rich-text, mentéskor `sanitizeRichHtml()` fertőtlenít. Közös függvények:
+    `lib/admin_ui.php` (kártyák, hiányjelzés: `eventGaps()`, hasonlók). `jeloltek.php` csak átirányít.
+    A séma futásidőben bővül (`ensureCandidateSchema()`; tartalék: migráció `006`).
     Jelöltek külön táblában (`event_candidates`, migráció `005`), NEM az `events`-ben.
     Anthropic kulcs: `config.php` `anthropic` szekció (`ANTHROPIC_API_KEY` secret; modell
     alap `claude-opus-4-8`, cURL a Messages API-ra). Hitelesítés: `config.php` `admin` szekció (`user` + bcrypt
@@ -213,7 +215,7 @@ mély URL-eken is jó). Újrageneráláshoz GDI+ script kell (nem a repóban).
 - `scripts/` — üres. Az automatikus esemény-gyűjtő workflow-kat (napi `collect.yml` +
   `collect_events.php`, heti `import-sources.yml` + `import_sources.php`) **eltávolítottuk**
   (nem kell automata gyűjtés). Az események kézzel kerülnek fel: admin → **+ Új esemény**, vagy
-  admin → Jelöltek → **„Import URL-ből"** (a `lib/ai.php` Claude-hívásával — `ANTHROPIC_API_KEY`
+  admin → Teendők → Eszközök → **URL-import** (a `lib/ai.php` Claude-hívásával — `ANTHROPIC_API_KEY`
   kell hozzá). A `public/collect-ingest.php` token-védett fogadó végpont megmaradt, de jelenleg
   nem használt.
 - **Automatikus gyűjtés és közzététel (Claude-előfizetésből, API-kulcs NÉLKÜL):**
