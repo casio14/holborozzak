@@ -69,6 +69,7 @@ jobs:
           cat public/version.php
 
       - name: config.php generálása (DB + admin a secretekből)
+        id: cfg
         env:
           DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
           APP_SALT: ${{ secrets.APP_SALT }}
@@ -105,6 +106,10 @@ jobs:
           AKEY=$(esc "${ANTHROPIC_API_KEY:-}")
           CTOK=$(esc "${COLLECT_TOKEN:-}")
           NTOK=$(esc "${NEWSLETTER_TOKEN:-}")
+          # Egyszer használatos import-token: minden deploy újat kap, secret nem kell hozzá
+          ITOK=$(openssl rand -hex 32)
+          echo "::add-mask::$ITOK"
+          echo "import_token=$ITOK" >> "$GITHUB_OUTPUT"
           MFROM=$(esc "${MAIL_FROM:-}")
           IHOST=$(esc "${IMAP_HOST:-mail.rackhost.hu}")
           IUSER=$(esc "${IMAP_USER:-info@holborozzak.hu}")
@@ -132,6 +137,7 @@ jobs:
             echo "        'model' => 'claude-haiku-4-5',"
             echo '    ],'
             printf "    'collect_token' => '%s',\n" "$CTOK"
+            printf "    'import_token' => '%s',\n" "$ITOK"
             printf "    'newsletter_token' => '%s',\n" "$NTOK"
             echo "    'mail' => ["
             printf "        'from_email' => '%s',\n" "$MFROM"
@@ -183,3 +189,24 @@ jobs:
           git tag -a "$V" -m "Release $V"
           git push origin "$V"
           echo "Létrehozott tag: $V"
+
+      # Gyűjtő-fájlok (public/admin/jelolt-import*.json) beolvasása a szerveren: jelöltek
+      # felvétele + a szabályoknak megfelelő események közzététele (lib/auto_import.php).
+      # Több kör: a végpont ~30 mp-es időkerettel dolgozik, a maradékot 'remaining' jelzi;
+      # 403 pedig átmenetileg lehet, amíg a PHP a régi config.php-t gyorsítótárazza.
+      - name: Események automatikus importja
+        if: steps.ver.outputs.create_tag == 'true'
+        env:
+          TOKEN: ${{ steps.cfg.outputs.import_token }}
+        run: |
+          set -euo pipefail
+          BODY=$(mktemp)
+          for i in $(seq 1 12); do
+            STATUS=$(curl -sS --max-time 100 -o "$BODY" -w '%{http_code}' -X POST \
+              --data-urlencode "token=$TOKEN" https://holborozzak.hu/auto-import.php || true)
+            echo "[$i] HTTP $STATUS: $(head -c 4000 "$BODY")"
+            if [ "$STATUS" = "200" ] && [ "$(jq -r '.remaining' "$BODY")" = "0" ]; then exit 0; fi
+            [ "$STATUS" = "200" ] || sleep 10
+          done
+          echo "::error::Az automatikus import nem fejeződött be."
+          exit 1

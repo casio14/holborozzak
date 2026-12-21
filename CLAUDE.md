@@ -215,11 +215,16 @@ mély URL-eken is jó). Újrageneráláshoz GDI+ script kell (nem a repóban).
   (nem kell automata gyűjtés). Az események kézzel kerülnek fel: admin → **+ Új esemény**, vagy
   admin → Jelöltek → **„Import URL-ből"** (a `lib/ai.php` Claude-hívásával — `ANTHROPIC_API_KEY`
   kell hozzá). A `public/collect-ingest.php` token-védett fogadó végpont megmaradt, de jelenleg
-  nem használt. **`/esemeny-gyujtes` Claude Code skill** (`.claude/skills/esemeny-gyujtes/`,
-  CSAK kézi indítás, se token, se API-kulcs): a `docs/esemeny-forrasok.md` honlaplistáját
-  végigjárva kigyűjti az új eseményeket a **`public/admin/jelolt-import.json`** fájlba
-  (commit + push → auto-deploy), amit az admin → Jelöltek oldal megnyitáskor automatikusan
-  beimportál (dedup miatt idempotens, a fájl a repóban marad, futásonként felülírva).
+  nem használt.
+- **Automatikus gyűjtés és közzététel (Claude-előfizetésből, API-kulcs NÉLKÜL):**
+  a `/esemeny-gyujtes` skill (`.claude/skills/esemeny-gyujtes/`) két módban fut: `web` →
+  `public/admin/jelolt-import.json`, `facebook` (Claude in Chrome, csak helyi gépen) →
+  `public/admin/jelolt-import-facebook.json`. Commit + push → deploy, amelynek végén a CI
+  meghívja a `public/auto-import.php`-t (deployonként új véletlen `import_token`, nem secret).
+  A `lib/auto_import.php` csak az ÚJ tételekről dönt: megbízható forrás (`AUTO_PUBLISH_HOSTS`),
+  jövőbeli dátum, település, leírás, élő forrásoldal és duplikátumgyanú hiánya esetén azonnal
+  `published`, minden más jelöltként vár. Facebookról jövő sosem kerül ki magától. „Ingyenes"
+  jelölés automatikusan csak akkor, ha a szöveg ki is mondja. A döntések a deploy naplójában látszanak.
 - `db/` — adatbázis séma (`schema.sql`), `seed.sql` (minta események), migrációk. NEM kerül a webszerverre.
 - `docs/` — tervdokumentumok (pl. `adatmodell.md`). NEM kerül a webszerverre.
 - `.github/workflows/` — CI/CD (deploy).
