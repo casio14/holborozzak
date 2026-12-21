@@ -11,6 +11,7 @@ build/
 # Deploy során generált fájlok (a CI hozza létre)
 public/version.php
 public/config.php
+public/import-token.sha256
 
 # Claude Code helyi munkakönyvtár (worktree-k, helyi beállítások) — nem a repóé,
 # KIVÉVE a projekt-skilleket (.claude/skills/), azok verziózva vannak

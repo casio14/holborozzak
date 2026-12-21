@@ -220,7 +220,8 @@ mély URL-eken is jó). Újrageneráláshoz GDI+ script kell (nem a repóban).
   a `/esemeny-gyujtes` skill (`.claude/skills/esemeny-gyujtes/`) két módban fut: `web` →
   `public/admin/jelolt-import.json`, `facebook` (Claude in Chrome, csak helyi gépen) →
   `public/admin/jelolt-import-facebook.json`. Commit + push → deploy, amelynek végén a CI
-  meghívja a `public/auto-import.php`-t (deployonként új véletlen `import_token`, nem secret).
+  meghívja a `public/auto-import.php`-t (deployonként új véletlen token, nem secret; a szerveren csak a
+  lenyomata van: `import-token.sha256`).
   A `lib/auto_import.php` csak az ÚJ tételekről dönt: megbízható forrás (`AUTO_PUBLISH_HOSTS`),
   jövőbeli dátum, település, leírás, élő forrásoldal és duplikátumgyanú hiánya esetén azonnal
   `published`, minden más jelöltként vár. Facebookról jövő sosem kerül ki magától. „Ingyenes"

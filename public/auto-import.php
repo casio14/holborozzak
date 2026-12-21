@@ -2,9 +2,10 @@
 declare(strict_types=1);
 
 // holborozzak.hu — automatikus esemény-import (a deploy.yml hívja minden deploy végén).
-// Token: a CI deployonként új véletlen értéket generál a config.php-ba (import_token),
-// így külön GitHub secret nem kell hozzá. A Rackhost proxy az egyéni fejléceket eldobja,
-// ezért a token a POST-törzsben jön.
+// Token: a CI deployonként új véletlen értéket generál, a szerverre csak a SHA-256
+// lenyomata kerül (import-token.sha256) — így nem kell GitHub secret, és a config.php
+// gyorsítótárazása sem zavar be. A Rackhost proxy az egyéni fejléceket eldobja, ezért
+// a token a POST-törzsben jön.
 
 require __DIR__ . '/db.php';
 require __DIR__ . '/lib/auto_import.php';
@@ -12,11 +13,9 @@ require __DIR__ . '/lib/auto_import.php';
 header('Content-Type: application/json; charset=utf-8');
 header('X-Robots-Tag: noindex, nofollow');
 
-$cfgFile = __DIR__ . '/config.php';
-$cfg = is_file($cfgFile) ? require $cfgFile : [];
-$expected = (string) ($cfg['import_token'] ?? '');
+$expected = trim((string) @file_get_contents(__DIR__ . '/import-token.sha256'));
 $given = $_POST['token'] ?? '';
-if ($expected === '' || !is_string($given) || !hash_equals($expected, $given)) {
+if (strlen($expected) !== 64 || !is_string($given) || !hash_equals($expected, hash('sha256', $given))) {
     http_response_code(403);
     echo json_encode(['error' => 'forbidden']);
     exit;

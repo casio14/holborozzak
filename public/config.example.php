@@ -35,9 +35,6 @@ return [
     // Éles: COLLECT_TOKEN secret (ugyanaz az érték a workflow secretjében).
     'collect_token' => '',
 
-    // Az auto-import.php tokenje. Éles: a CI deployonként új véletlen értéket generál.
-    'import_token' => '',
-
     // A hírlevél-küldő cron (GitHub Actions) tokenje a newsletter-send.php-hoz.
     // Éles: NEWSLETTER_TOKEN secret (ugyanaz az érték a workflow secretjében).
     'newsletter_token' => '',

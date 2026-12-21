@@ -110,6 +110,9 @@ jobs:
           ITOK=$(openssl rand -hex 32)
           echo "::add-mask::$ITOK"
           echo "import_token=$ITOK" >> "$GITHUB_OUTPUT"
+          # A szerverre csak a lenyomat kerül, külön fájlban: a config.php-t a PHP
+          # gyorsítótárazhatja, és akkor percekig a régi token lenne érvényben.
+          printf '%s' "$ITOK" | sha256sum | cut -d' ' -f1 > public/import-token.sha256
           MFROM=$(esc "${MAIL_FROM:-}")
           IHOST=$(esc "${IMAP_HOST:-mail.rackhost.hu}")
           IUSER=$(esc "${IMAP_USER:-info@holborozzak.hu}")
@@ -137,7 +140,6 @@ jobs:
             echo "        'model' => 'claude-haiku-4-5',"
             echo '    ],'
             printf "    'collect_token' => '%s',\n" "$CTOK"
-            printf "    'import_token' => '%s',\n" "$ITOK"
             printf "    'newsletter_token' => '%s',\n" "$NTOK"
             echo "    'mail' => ["
             printf "        'from_email' => '%s',\n" "$MFROM"
@@ -202,8 +204,7 @@ jobs:
 
       # Gyűjtő-fájlok (public/admin/jelolt-import*.json) beolvasása a szerveren: jelöltek
       # felvétele + a szabályoknak megfelelő események közzététele (lib/auto_import.php).
-      # Több kör: a végpont ~30 mp-es időkerettel dolgozik, a maradékot 'remaining' jelzi;
-      # 403 pedig átmenetileg lehet, amíg a PHP a régi config.php-t gyorsítótárazza.
+      # Több kör: a végpont ~30 mp-es időkerettel dolgozik, a maradékot 'remaining' jelzi.
       - name: Események automatikus importja
         if: steps.ver.outputs.create_tag == 'true'
         env:
@@ -211,12 +212,12 @@ jobs:
         run: |
           set -euo pipefail
           BODY=$(mktemp)
-          for i in $(seq 1 12); do
+          for i in $(seq 1 8); do
             STATUS=$(curl -sS --max-time 100 -o "$BODY" -w '%{http_code}' -X POST \
               --data-urlencode "token=$TOKEN" https://holborozzak.hu/auto-import.php || true)
             echo "[$i] HTTP $STATUS: $(head -c 4000 "$BODY")"
             if [ "$STATUS" = "200" ] && [ "$(jq -r '.remaining' "$BODY")" = "0" ]; then exit 0; fi
-            [ "$STATUS" = "200" ] || sleep 10
+            [ "$STATUS" = "200" ] || sleep 5
           done
-          echo "::error::Az automatikus import nem fejeződött be."
+          echo "::error::Az automatikus import nem fejeződött be. HTTP $STATUS: $(head -c 500 "$BODY" | tr -d '\r\n')"
           exit 1
