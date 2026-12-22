@@ -165,10 +165,16 @@ $cssVer = @filemtime(__DIR__ . '/../assets/style.css') ?: time();
       <div class="admin-empty">Nincs teendő, mindent átnéztél.</div>
     <?php endif; ?>
 
+    <?php $submittedCount = count(array_filter($items, 'isSubmittedItem')); ?>
+    <?php if ($submittedCount): ?>
+      <div class="admin-msg admin-msg--submitted"><strong><?= $submittedCount ?> beküldött esemény</strong> vár elbírálásra: ezek állnak a lista elején.</div>
+    <?php endif; ?>
+
     <div class="todo-list">
       <?php foreach ($items as $it):
           $id = (int) $it['id'];
           $isCand = $it['kind'] === 'candidate';
+          $isSubmitted = isSubmittedItem($it);
           $gaps = eventGaps($it);
           $similar = similarItems($it, $pool);
           $days = $it['start_datetime'] ? (int) round((strtotime(substr($it['start_datetime'], 0, 10)) - strtotime('today')) / 86400) : null;
@@ -179,11 +185,14 @@ $cssVer = @filemtime(__DIR__ . '/../assets/style.css') ?: time();
           $editUrl = ($isCand ? 'edit.php?jelolt=' : 'edit.php?id=') . $id;
           $previewUrl = ($isCand ? 'jelolt-preview.php?id=' : 'esemeny-preview.php?id=') . $id;
       ?>
-        <article class="todo">
+        <article class="todo<?= $isSubmitted ? ' todo--submitted' : '' ?>">
           <a class="todo__img" href="<?= h($previewUrl) ?>" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
             <img src="<?= h(adminImg(eventImage($it))) ?>" alt="" loading="lazy">
           </a>
           <div class="todo__body">
+            <?php if ($isSubmitted): ?>
+              <p class="todo__flag">Beküldött esemény<?php if (!empty($it['created_at'])): ?> · <?= h(daysAgoLabel($it['created_at'])) ?> érkezett<?php endif; ?></p>
+            <?php endif; ?>
             <div class="todo__when">
               <?= h(adminDate($it['start_datetime'], $it['end_datetime'])) ?>
               <?php if ($days !== null && $days <= 14): ?><span class="admin-pill admin-pill--soon"><?= $days <= 0 ? 'ma vagy most zajlik' : ($days === 1 ? 'holnap' : $days . ' nap múlva') ?></span><?php endif; ?>

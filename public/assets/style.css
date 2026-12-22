@@ -2264,6 +2264,12 @@ a.admin-stat:hover { border-color: var(--gold); }
   display: grid; grid-template-columns: 200px minmax(0, 1fr) 140px; gap: 1.25rem; padding: 1rem;
   background: var(--paper); border: 1px solid var(--line); border-radius: 14px;
 }
+.todo--submitted { background: var(--tint-gold); border-color: var(--gold); box-shadow: inset 5px 0 0 var(--gold); }
+.todo__flag {
+  display: inline-block; margin: 0 0 .4rem; padding: .15rem .6rem; border-radius: 999px;
+  background: var(--gold); color: #3b2a08; font-size: .78rem; font-weight: 800; letter-spacing: .02em;
+}
+.admin-msg--submitted { background: var(--tint-gold); border-color: var(--gold); border-left-width: 4px; color: var(--t-strong); }
 .todo__img { display: block; }
 .todo__img img { width: 100%; aspect-ratio: 8 / 5; object-fit: cover; border-radius: 9px; display: block; }
 .todo__when { font-weight: 700; color: var(--t-accent); font-size: .92rem; }

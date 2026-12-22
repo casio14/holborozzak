@@ -103,10 +103,18 @@ function fetchTodoItems(PDO $pdo): array
     foreach ($pdo->query(adminEventSelect() . " WHERE e.status = 'draft' AND " . ADMIN_NOT_PAST)->fetchAll() as $e) {
         $items[] = $e + ['kind' => 'event', 'region_label' => $e['region_name']];
     }
+    // A látogatók által beküldött események előre kerülnek: ezeket mielőbb el kell bírálni.
     usort($items, static function (array $a, array $b): int {
-        return [$a['start_datetime'] ?? '9999', $a['title']] <=> [$b['start_datetime'] ?? '9999', $b['title']];
+        return [isSubmittedItem($a) ? 0 : 1, $a['start_datetime'] ?? '9999', $a['title']]
+           <=> [isSubmittedItem($b) ? 0 : 1, $b['start_datetime'] ?? '9999', $b['title']];
     });
     return $items;
+}
+
+/** Látogató küldte be az űrlapon (esemeny-bekuldes.php)? A beküldő e-mailje kötelező mező. */
+function isSubmittedItem(array $it): bool
+{
+    return ($it['kind'] ?? '') === 'event' && trim((string) ($it['submitter_email'] ?? '')) !== '';
 }
 
 /** Mi hiányzik az eseményből? Rövid feliratok. */
